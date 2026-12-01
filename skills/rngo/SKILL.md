@@ -75,8 +75,12 @@ command. A wrong hostname or port makes the whole channel useless.
 One channel per interface found above, at `.rngo/channels/{name}.yml`. Two decisions per channel:
 
 - **`type`** — `stream` for something you pipe a long-lived connection into (a DB client, `tail -f`
-  a log file); `exec` for a one-shot command per effect (a `curl` template hitting an API).
+  a log file); `exec` for a one-shot command per effect (a `curl` template hitting an API); `batch`
+  to write inputs to files and run a command once per file (e.g. a bulk loader like `psql \copy`) —
+  best when it's the only channel receiving inputs, since interleaving with other channels forces tiny
+  batches. See `resources/spec/channel/batch.md`.
 - **`format.type`** — `sql` if the interface accepts SQL insert statements (most relational DBs);
+  `csv` for one CSV row per input (pairs with `batch` + `split: effect` for bulk loaders);
   `template` to build any other text, such as a `curl` command. Omit `format` to send the input's data as JSON.
 
 Read `resources/spec/channel.md` for the full field reference and worked examples (Postgres, cURL,
