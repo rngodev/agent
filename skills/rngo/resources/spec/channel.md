@@ -30,7 +30,7 @@ In either case, every output is added to the log and may be included in a [signa
 
 Interactive outputs always include an `input_id` foreign key to the input that caused it. Currently, these will only come from `exec` channels.
 
-Ambient outputs come from `stream` channels. They may come from channels that take inputs, or from read-only channels.
+Ambient outputs come from `stream` and `batch` channels. They may come from channels that take inputs, or from read-only channels.
 
 ## Primitive Types
 
@@ -38,6 +38,7 @@ A channel is represented as a [discriminated union](/docs/spec#discriminated-uni
 
 - [exec](/docs/spec/channel/exec) - runs each input as a command in a one-off sub-shell
 - [stream](/docs/spec/channel/stream) - sends each input to the stdin of a command in a sub-shell
+- [batch](/docs/spec/channel/batch) - appends inputs to files, and runs a command once per file
 
 ### `format` — optional
 

@@ -19,3 +19,4 @@ A format is represented as a [discriminated union](/docs/spec#discriminated-unio
 
 - [template](/docs/spec/format/template) - builds a string using a Handlebars template
 - [sql](/docs/spec/format/sql) - formats the input as SQL insert
+- [csv](/docs/spec/format/csv) - formats the input's data as a CSV row
