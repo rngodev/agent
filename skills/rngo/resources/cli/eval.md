@@ -48,6 +48,8 @@ effects:
           pattern: .{2,64}
 ```
 
+An effect file may also sit in a subdirectory named after a [prototype](/docs/spec/prototype#effect-subdirectories): `.rngo/effects/backfill/user.create.yml` is merged in as `user.create`, with `prototype: backfill` unless the file sets its own. Subdirectories can't be nested, and two effect files with the same name are an error.
+
 If the key already exists in `.rngo/spec.yml`, the `.rngo/effects` file replaces it. The same process applies to the `.rngo/channels`, `.rngo/generators` and `.rngo/signals` directories.
 
 To use another location, pass it as an argument: either a directory, or a single file that holds the whole spec:

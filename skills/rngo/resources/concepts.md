@@ -38,6 +38,8 @@ In the spec, the proxy is defined via the [`channels`](/docs/spec/channel) param
 
 A **simulation** produces a deterministic stream of inputs, interleaved from a series of logical **effects**, that are sent to a proxy.
 
+Each effect has a [fully qualified key](/docs/spec/effect#key), `namespace/resource.action`, built from the spec's key and the effect's name.
+
 In the spec, the simulation is defined via the [`effects`](/docs/spec/effect) parameter.
 
 ## Audit

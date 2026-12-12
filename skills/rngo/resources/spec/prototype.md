@@ -34,6 +34,22 @@ start: now - months(2)
 end: now
 ```
 
+## Effect Subdirectories
+
+Instead of setting `prototype` in each effect, you can put effect files in a subdirectory of `.rngo/effects/` named after the prototype:
+
+```
+.rngo/effects/backfill/user.create.yml
+.rngo/effects/backfill/post.create.yml
+.rngo/effects/live/user.login.yml
+```
+
+Each effect uses its subdirectory's prototype unless it sets its own `prototype`. The subdirectory doesn't change the effect's key: `.rngo/effects/backfill/user.create.yml` is still the effect `user.create`.
+
+- Subdirectories can't be nested; an effect file more than one level deep is an error.
+- Effect names must be unique across all subdirectories (and the top level), so two files with the same name are an error.
+- A subdirectory named after a prototype the spec doesn't define is reported like any other unknown prototype.
+
 ## Default
 
 If an effect does not explicitly reference a named prototype, it uses the **default prototype**, which is defined by the `start` and `end` parameters at the [top level of the spec](/docs/spec#parameters).
