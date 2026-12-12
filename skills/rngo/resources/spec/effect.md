@@ -19,6 +19,26 @@ generator:
       scale: 0
 ```
 
+## Key
+
+An effect is named by its key in the spec's `effects` (or its filename under `.rngo/effects/`), and that name is what triggers, [references](/docs/spec/generator/reference) and errors use.
+
+Each effect also has a **fully qualified key** made of three parts:
+
+- **namespace**: the spec's [`key`](/docs/spec#key), if it has one
+- **resource**: the part of the effect's name before its first period, if it has one
+- **action**: the rest of the name, or all of it if it has no period
+
+It is written `namespace/resource.action`, leaving out missing parts and their separators. In a spec with `key: shop`:
+
+| Effect name        | Resource | Action         | Fully qualified key     |
+| ------------------ | -------- | -------------- | ----------------------- |
+| `user.create`      | `user`   | `create`       | `shop/user.create`      |
+| `api.auth.sign-up` | `api`    | `auth.sign-up` | `shop/api.auth.sign-up` |
+| `heartbeat`        | none     | `heartbeat`    | `shop/heartbeat`        |
+
+Without a spec `key`, there's no namespace, so the fully qualified key is just the effect's name. The parts are recorded with each input in the [log](/docs/reference/log) and available to [templates](/docs/spec/format/template).
+
 ## Parameters
 
 ### `prototype` — optional
@@ -30,7 +50,7 @@ A [prototype](/docs/spec/prototype) provides default values for the following pa
 - `limit`
 - `channel`
 
-If not specified, the [default prototype](/docs/spec/prototype#default) will be used.
+If not specified, the [default prototype](/docs/spec/prototype#default) will be used, unless the effect's file is in a [prototype subdirectory](/docs/spec/prototype#effect-subdirectories).
 
 ### `trigger` — optional
 

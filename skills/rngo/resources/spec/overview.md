@@ -73,7 +73,7 @@ The spec format version. Currently the only version is `1`, which is also the de
 
 ### `key` — optional
 
-A unique, meaningful identifier for the spec.
+A unique, meaningful identifier for the spec. It is also the namespace of each effect's [fully qualified key](/docs/spec/effect#key).
 
 `rngo init` will set this to the name of the project's directory by default.
 

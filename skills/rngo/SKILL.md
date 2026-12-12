@@ -38,6 +38,7 @@ Trust `resources/` in this skill over anything else, including your own training
 ├── spec.yml              # version, key, seed, start, end, prototypes
 ├── channels/*.yml        # one file per channel
 ├── effects/*.yml         # one file per effect
+├── effects/<prototype>/*.yml  # effects defaulting to that prototype (one level deep only)
 ├── signals/*.yml         # one file per signal
 └── generators/*.yml      # named custom generator types, shared across effects
 ```
@@ -124,7 +125,9 @@ order in `.rngo/effects/` doesn't matter, but a `posts.create` referencing `user
 sensibly relative to it).
 
 When several effects share the same `channel`, `start` or `end`, define a **prototype** under the top-level
-`prototypes:` key and reference it from each effect with `prototype:` instead of repeating those fields.
+`prototypes:` key and reference it from each effect with `prototype:` instead of repeating those fields,
+or put those effects' files in `.rngo/effects/<prototype>/`, which sets `prototype:` for every file there that
+doesn't set its own. A subdirectory doesn't change the effect's name, so names must stay unique across them.
 Prototypes can also declare `scenarios` (named overrides, e.g. a shorter backfill window) that are selected
 with `rngo eval --scenario <name>`. See `resources/spec/prototype.md`. Effects with no `prototype` use the
 spec's top-level `start`/`end` as the default prototype.

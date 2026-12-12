@@ -39,7 +39,7 @@ end: now + hours(12)
 | Key       |          | Description                                                                               |
 | --------- | -------- | ----------------------------------------------------------------------------------------- |
 | `version` | optional | The spec format version. Defaults to `1`.                                                 |
-| `key`     | optional | A unique identifier for the project, used to distinguish its specs from others.           |
+| `key`     | optional | A unique identifier for the project. Also the namespace of each effect's qualified key.   |
 | `seed`    | optional | The default seed for the simulation's RNG, ensuring reproducible runs.                    |
 | `start`   | optional | The starting point in time for the simulation. Accepts expressions like `now - weeks(8)`. |
 | `end`     | optional | The ending point in time for the simulation. Accepts expressions like `now + days(1)`.    |
@@ -55,5 +55,7 @@ Channels, effects, generators and signals each get their own files under `.rngo/
 .rngo/effects/comment.create.yml
 .rngo/generators/email.yml
 ```
+
+Effect files can also be grouped into subdirectories named after a [prototype](/docs/spec/prototype#effect-subdirectories), e.g. `.rngo/effects/backfill/user.create.yml`, which then default to that prototype.
 
 See the [channel](/docs/spec/channel), [effect](/docs/spec/effect), and [generator](/docs/spec/generator) references to see how to customize.
