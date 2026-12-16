@@ -86,6 +86,14 @@ One channel per interface found above, at `.rngo/channels/{name}.yml`. Two decis
 Read `resources/spec/channel.md` for the full field reference and worked examples (Postgres, cURL,
 log tailing) before writing one from scratch.
 
+Add a **`setup`** when the channel needs per-eval preparation that the project would otherwise script
+around `rngo eval`: a `before` step that truncates the tables a backfill loads (look for an existing
+truncate/reset script first), a `services` entry for a process only the eval uses (e.g. a headless
+browser), or a `ready` check on an app the user starts themselves. Setup doesn't start the app or its
+database; leave that to the project's own dev script. If CI prepares the system differently, add a
+channel `scenarios` entry that replaces or removes the setup. See the Setup section of
+`resources/spec/channel.md`.
+
 ## Step 3: Define effects
 
 One effect per meaningful write path — usually one per table/collection, plus one per API mutation worth
