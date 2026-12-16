@@ -3,9 +3,11 @@
 Evaluates a [spec](/docs/spec). By default, it:
 
 1. builds the spec based upon the `.rngo` directory
-2. runs the simulation locally
-3. routes the inputs to the appropriate [channels](/docs/spec/channel)
-4. records all data in the local eval directory
+2. runs each channel's [setup](/docs/spec/channel#setup)
+3. runs the simulation locally
+4. routes the inputs to the appropriate [channels](/docs/spec/channel)
+5. tears down the channels' setup
+6. records all data in the local eval directory
 
 ## Building a Spec
 
@@ -80,6 +82,12 @@ effects:
 
 In this case, all inputs from the `invoice.create` effect will be piped to the `sqlite3 db1.sqlite` command.
 
+## Setup
+
+Before sending any input, `rngo eval` runs the [setup](/docs/spec/channel#setup) of each channel it will send inputs to: it starts their services, runs their `before` steps and waits for their readiness checks, printing each as it goes. When the eval ends, it stops the services and runs the `after` steps.
+
+If setup fails, the eval sends nothing and exits with a code of 1, printing what failed with its last lines of output. Setup's output and timings are recorded in the eval's log either way.
+
 ## Capturing Outputs
 
 Each eval gets its own directory, e.g. at:
@@ -104,7 +112,7 @@ The last eval will be symlinked at
 
 ### --dry-run
 
-Check that the simulation can be built, and do nothing else. If it fails, a code of 1 will be returned.
+Check that the simulation can be built, and do nothing else. If it fails, a code of 1 will be returned. Channels' setup is checked, but not run.
 
 ### --limit
 
@@ -118,10 +126,12 @@ The default behavior is to send inputs immediately. This flag will have no impac
 
 An input is only logged once it is due. Stopping with ctrl-c ends the wait, audits what ran, and exits with code 1; a second ctrl-c exits immediately.
 
+Ctrl-c also stops setup: the first ends any setup command or readiness check that's running, then stops services and runs `after` steps as usual; a second kills the services and exits without running `after` steps.
+
 ### --scenario
 
-Run the eval for particular [prototype scenario](/docs/spec/prototype). Depending on the spec, this may change parameters for multiple effects, most commonly `start` and `end`.
+Run the eval for particular [prototype scenario](/docs/spec/prototype). Depending on the spec, this may change parameters for multiple effects, most commonly `start` and `end`, and the [setup](/docs/spec/channel#setup-in-scenarios) of channels.
 
 ### --stdout
 
-Write inputs to stdout instead of sending them to their channels. Each channel's format still applies, and inputs from effects without a channel are not printed.
+Write inputs to stdout instead of sending them to their channels. Each channel's format still applies, and inputs from effects without a channel are not printed. No channel's setup runs.
