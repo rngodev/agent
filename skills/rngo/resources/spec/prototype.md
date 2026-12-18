@@ -72,7 +72,7 @@ An effect may override its prototype's limit.
 
 An object of named overrides of `start` and `end`, which will be applied when the CLI eval is run with the corresponding `--scenario` flag.
 
-[Channels](/docs/spec/channel#setup-in-scenarios) can declare scenarios too, to change their setup. The `--scenario` flag applies every prototype and channel scenario with that name, and a name that none of them defines is an error.
+[Channels](/docs/spec/channel#scenarios) can declare scenarios too, to change their sink, format or setup. The `--scenario` flag applies every prototype and channel scenario with that name, and a name that none of them defines is an error.
 
 A single scenario key may be used across multiple prototypes:
 

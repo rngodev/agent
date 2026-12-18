@@ -1,6 +1,6 @@
 # csv
 
-Transforms an input into one CSV row with no header, provided the data is an object. Typically used with a [`batch`](/docs/spec/channel/batch) channel.
+Transforms an input into one CSV row with no header, provided the data is an object. Typically used with a [`batch`](/docs/spec/sink/batch) sink.
 
 Each key in the data becomes one field, in alphabetical key order. Values are written as follows:
 

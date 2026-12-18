@@ -68,8 +68,9 @@ Consider the following excerpt from a spec:
 ```yaml
 channels:
   db1:
-    type: stream
-    command: sqlite3 db1.sqlite
+    sink:
+      type: stream
+      command: sqlite3 db1.sqlite
     format:
       type: sql
 effects:
@@ -130,7 +131,7 @@ Ctrl-c also stops setup: the first ends any setup command or readiness check tha
 
 ### --scenario
 
-Run the eval for particular [prototype scenario](/docs/spec/prototype). Depending on the spec, this may change parameters for multiple effects, most commonly `start` and `end`, and the [setup](/docs/spec/channel#setup-in-scenarios) of channels.
+Run the eval for particular [prototype scenario](/docs/spec/prototype). Depending on the spec, this may change parameters for multiple effects, most commonly `start` and `end`, and the [sink, format or setup](/docs/spec/channel#scenarios) of channels.
 
 ### --stdout
 

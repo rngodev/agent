@@ -39,8 +39,9 @@ You should define a [channel](/docs/spec/channel) for any system interface that 
 For example, here's a channel for a Postgres DB that might live at `.rngo/channels/db.yml`:
 
 ```yaml
-type: stream
-command: psql -q $DATABASE_URL
+sink:
+  type: stream
+  command: psql -q $DATABASE_URL
 format:
   type: sql
 ```
