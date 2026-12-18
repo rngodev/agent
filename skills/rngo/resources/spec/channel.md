@@ -5,18 +5,21 @@
 ```yaml
 channels:
   db:
-    type: stream
-    command: psql -q $DATABASE_URL
+    sink:
+      type: stream
+      command: psql -q $DATABASE_URL
     format:
       type: sql
   api:
-    type: exec
+    sink:
+      type: exec
     format:
       type: template
       template: curl -sS -X {{data.method}} $API_BASE_URL{{{data.path}}}
   log:
-    type: stream
-    command: tail -F logs/app.log
+    sink:
+      type: stream
+      command: tail -F logs/app.log
 ```
 
 ## Output
@@ -28,17 +31,15 @@ A channel _may_ produce outputs, which could be either:
 
 In either case, every output is added to the log and may be included in a [signal](/docs/spec/signal).
 
-Interactive outputs always include an `input_id` foreign key to the input that caused it. Currently, these will only come from `exec` channels.
+Interactive outputs always include an `input_id` foreign key to the input that caused it. Currently, these will only come from channels with an `exec` sink.
 
-Ambient outputs come from `stream` and `batch` channels, and from a channel's [setup](#setup). They may come from channels that take inputs, or from read-only channels.
+Ambient outputs come from `stream` and `batch` sinks, and from a channel's [setup](#setup). They may come from channels that take inputs, or from read-only channels.
 
-## Primitive Types
+## Fields
 
-A channel is represented as a [discriminated union](/docs/spec#discriminated-unions) of primitive types:
+### `sink` — required
 
-- [exec](/docs/spec/channel/exec) - runs each input as a command in a one-off sub-shell
-- [stream](/docs/spec/channel/stream) - sends each input to the stdin of a command in a sub-shell
-- [batch](/docs/spec/channel/batch) - appends inputs to files, and runs a command once per file
+How the channel delivers inputs: a `type`, such as `exec`, `stream` or `batch`, plus that type's own fields. See the [sink reference](/docs/spec/sink).
 
 ### `format` — optional
 
@@ -46,45 +47,45 @@ Defines how it will transform an input prior to sending it to the system. If no 
 
 See the [format reference](/docs/spec/format) for the supported types.
 
-### `setup` — optional
+### `services`, `before`, `ready` and `after` — optional
 
 Commands that [`rngo eval`](/docs/cli/eval) runs to prepare what the channel talks to before the eval sends it anything, and to clean up afterwards. See [Setup](#setup).
 
 ### `scenarios` — optional
 
-Named overrides of `setup`, applied when `rngo eval` runs with the matching `--scenario`, like a [prototype's scenarios](/docs/spec/prototype). See [Setup in scenarios](#setup-in-scenarios).
+Named overrides of the channel's fields, applied when `rngo eval` runs with the matching `--scenario`, like a [prototype's scenarios](/docs/spec/prototype). See [Scenarios](#scenarios).
 
 ## Setup
 
-A channel's `setup` prepares the system it talks to, so `rngo eval` can be the whole command, with no wrapper script around it. It assumes the system itself (an app and its database, say) is already running; setup does the per-eval preparation, such as clearing a database or starting a headless browser. For example:
+A channel's setup prepares the system it talks to, so `rngo eval` can be the whole command, with no wrapper script around it. It assumes the system itself (an app and its database, say) is already running; setup does the per-eval preparation, such as clearing a database or starting a headless browser. For example:
 
 ```yaml
 channels:
   db:
-    type: batch
-    split: effect
-    command: psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -c "\copy $RNGO_BATCH_TABLE ($RNGO_BATCH_COLUMNS) FROM pstdin WITH (FORMAT csv)"
+    sink:
+      type: batch
+      split: effect
+      command: psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -c "\copy $RNGO_BATCH_TABLE ($RNGO_BATCH_COLUMNS) FROM pstdin WITH (FORMAT csv)"
     format:
       type: csv
-    setup:
-      before:
-        - psql -X -q -v ON_ERROR_STOP=1 "$DATABASE_URL" -c 'TRUNCATE posts, authors RESTART IDENTITY CASCADE'
+    before:
+      - psql -X -q -v ON_ERROR_STOP=1 "$DATABASE_URL" -c 'TRUNCATE posts, authors RESTART IDENTITY CASCADE'
   browser:
-    type: exec
+    sink:
+      type: exec
     format:
       type: template
       template: |
         node scripts/browse.mjs <<'RNGO_ACTION'
         {{json data}}
         RNGO_ACTION
-    setup:
-      services:
-        lightpanda:
-          command: lightpanda serve --host 127.0.0.1 --port 9222
-          ready:
-            http: http://127.0.0.1:9222/json/version
-      ready:
-        http: ${API_BASE_URL}/api/health
+    services:
+      lightpanda:
+        command: lightpanda serve --host 127.0.0.1 --port 9222
+        ready:
+          http: http://127.0.0.1:9222/json/version
+    ready:
+      http: ${API_BASE_URL}/api/health
 ```
 
 A channel's setup runs only when the eval sends inputs to it: when an effect names the channel, or its [prototype](/docs/spec/prototype) does. Channels are set up one at a time, in order of their keys, and each runs in this order:
@@ -95,7 +96,7 @@ A channel's setup runs only when the eval sends inputs to it: when an effect nam
 
 Only then does the eval send its first input. Once the eval ends, however it ends (finished, failed or stopped with ctrl-c), rngo stops the services it started, last started first, then runs every channel's `after` steps.
 
-Setup commands run in the same shell as [`exec`](/docs/spec/channel/exec), [`stream`](/docs/spec/channel/stream) and [`batch`](/docs/spec/channel/batch) commands, so they can use the variables in the local `.env`.
+Setup commands run in the same shell as [`exec`](/docs/spec/sink/exec), [`stream`](/docs/spec/sink/stream) and [`batch`](/docs/spec/sink/batch) sink commands, so they can use the variables in the local `.env`.
 
 ### `services` — optional
 
@@ -129,24 +130,24 @@ And optionally:
 
 - `timeout` — how long to keep checking, e.g. `90s` or `2m`. Defaults to `30s`.
 
-## Setup in Scenarios
+## Scenarios
 
-A channel's `scenarios` replace its `setup` when `rngo eval` runs with that `--scenario`. Setting it to `null` removes it, for example where something else has already prepared the system:
+A channel's `scenarios` override its fields when `rngo eval` runs with that `--scenario`. Each field a scenario sets replaces the channel's, and the rest stay as written. That can remove setup where something else has already prepared the system, by clearing `services` or `before` (`{}`, `[]`) or a `ready` check (`null`):
 
 ```yaml
 channels:
   db:
-    type: batch
-    # ...
-    setup:
-      before:
-        - pnpm -s db:truncate
+    sink:
+      type: batch
+      # ...
+    before:
+      - pnpm -s db:truncate
     scenarios:
       ci:
-        setup: null
+        before: []
 ```
 
-A scenario that a channel doesn't name leaves its setup as it is.
+A scenario can also swap the `sink` or `format`. A scenario that a channel doesn't name leaves the channel as it is.
 
 ## Setup in the Log
 

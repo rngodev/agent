@@ -5,8 +5,9 @@ A **format** defines how an input is transformed into the text that a [channel](
 ```yaml
 channels:
   db:
-    type: stream
-    command: psql -q $DATABASE_URL
+    sink:
+      type: stream
+      command: psql -q $DATABASE_URL
     format:
       type: sql
 ```

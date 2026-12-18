@@ -79,8 +79,9 @@ The key of the **channel** that receives the effect's inputs:
 ```yaml
 channels:
   mydb:
-    type: stream
-    command: sqlite3 db.sqlite
+    sink:
+      type: stream
+      command: sqlite3 db.sqlite
     format:
       type: sql
 effects:

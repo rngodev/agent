@@ -18,8 +18,9 @@ start: now - years(2)
 end: now + minutes(5)
 channels:
   db:
-    type: stream
-    command: sqlite3 db.sqlite
+    sink:
+      type: stream
+      command: sqlite3 db.sqlite
     format:
       type: sql
   api:
@@ -28,7 +29,8 @@ channels:
       template: >-
         curl -sS -X {{data.method}} "${API_BASE_URL:-http://localhost:5173}{{{data.path}}}"
         {{#if data.body}}-H 'Content-Type: application/json' --data '{{json data.body}}'{{/if}}
-    type: exec
+    sink:
+      type: exec
 effects:
   users.create:
     trigger: hz(100, day)
