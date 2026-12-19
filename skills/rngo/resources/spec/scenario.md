@@ -1,0 +1,101 @@
+# Scenario
+
+A **scenario** is a named set of changes to the rest of the spec, applied when [`rngo eval`](/docs/cli/eval) is run with the matching `--scenario` flag. For example:
+
+```yaml
+prototypes:
+  backfill:
+    channel: db
+    start: now - years(2)
+    end: now
+channels:
+  db:
+    sink:
+      type: stream
+      command: psql -q $DATABASE_URL
+    format:
+      type: sql
+    before:
+      - ./scripts/truncate.sh
+scenarios:
+  ci:
+    prototypes:
+      backfill:
+        start: now - months(2)
+    channels:
+      db:
+        before: []
+```
+
+When the eval is run like this:
+
+```bash
+rngo eval --scenario ci
+```
+
+The `backfill` prototype starts two months ago instead of two years ago, and the `db` channel doesn't run its `before` step. Everything else stays as written. Without `--scenario`, scenarios change nothing.
+
+A scenario can also go in its own file, named after it. The `ci` scenario above would be `.rngo/scenarios/ci.yml`:
+
+```yaml
+prototypes:
+  backfill:
+    start: now - months(2)
+channels:
+  db:
+    before: []
+```
+
+## What It Can Change
+
+A scenario has the same shape as the [spec](/docs/spec#parameters), but every field is optional. It can change anything in the spec except `version` and `scenarios`: the `seed`, the top-level `start` and `end`, [prototypes](/docs/spec/prototype), [effects](/docs/spec/effect), [channels](/docs/spec/channel), [generators](/docs/spec/generator) and [signals](/docs/spec/signal).
+
+It can also add things that the spec doesn't have, such as a channel that's only used in CI.
+
+## Merging
+
+A scenario is merged into the spec by these rules:
+
+- **Objects** merge key by key. Anything the scenario doesn't mention keeps its value, so an empty object (`{}`) changes nothing.
+- **Any other value**, including a list, replaces the original. There is no way to change a single item of a list.
+- **`null`** removes a key. For example, `services: null` removes a channel's services, and `user.create: null` under `effects` removes that effect.
+- **An object with a different `type`** replaces the original object instead of merging with it.
+
+That last rule means that changing a `type` leaves none of the old type's fields behind. For example, take this channel:
+
+```yaml
+channels:
+  db:
+    sink:
+      type: batch
+      command: ./scripts/load.sh
+      size: 500
+```
+
+With this scenario, the sink is just `type: stdout`, with no `command` or `size`:
+
+```yaml
+scenarios:
+  preview:
+    channels:
+      db:
+        sink:
+          type: stdout
+```
+
+The spec with the scenario applied is saved as `spec.rewritten.json` in the [eval's directory](/docs/cli/eval#capturing-outputs).
+
+## Errors
+
+Every scenario is checked on every eval, whether or not it's selected. It's an error if:
+
+- it has an unknown field
+- it sets `version` or `scenarios`
+- the spec is missing something required once it's applied, such as an added effect with no `generator`
+- it adds a prototype that no effect uses, since that's probably a misspelled name
+
+Fields that are specific to a `type`, such as those of a generator or a sink, are only checked when the scenario is selected. To check one without running it:
+
+```bash
+rngo eval --dry-run --scenario ci
+```

@@ -51,10 +51,6 @@ See the [format reference](/docs/spec/format) for the supported types.
 
 Commands that [`rngo eval`](/docs/cli/eval) runs to prepare what the channel talks to before the eval sends it anything, and to clean up afterwards. See [Setup](#setup).
 
-### `scenarios` — optional
-
-Named overrides of the channel's fields, applied when `rngo eval` runs with the matching `--scenario`, like a [prototype's scenarios](/docs/spec/prototype). See [Scenarios](#scenarios).
-
 ## Setup
 
 A channel's setup prepares the system it talks to, so `rngo eval` can be the whole command, with no wrapper script around it. It assumes the system itself (an app and its database, say) is already running; setup does the per-eval preparation, such as clearing a database or starting a headless browser. For example:
@@ -119,6 +115,8 @@ A [readiness check](#readiness-checks) that must pass after the `before` steps. 
 
 Shell commands run in order once the eval ends, however it ends. One that exits non-zero is reported as a warning, but doesn't change the exit code of `rngo eval`.
 
+A [scenario](/docs/spec/scenario) can change or remove a channel's setup, e.g. with `before: []` where something else has already prepared the system.
+
 ## Readiness Checks
 
 A readiness check is retried until it passes, or until its `timeout` runs out. It has exactly one of:
@@ -129,25 +127,6 @@ A readiness check is retried until it passes, or until its `timeout` runs out. I
 And optionally:
 
 - `timeout` — how long to keep checking, e.g. `90s` or `2m`. Defaults to `30s`.
-
-## Scenarios
-
-A channel's `scenarios` override its fields when `rngo eval` runs with that `--scenario`. Each field a scenario sets replaces the channel's, and the rest stay as written. That can remove setup where something else has already prepared the system, by clearing `services` or `before` (`{}`, `[]`) or a `ready` check (`null`):
-
-```yaml
-channels:
-  db:
-    sink:
-      type: batch
-      # ...
-    before:
-      - pnpm -s db:truncate
-    scenarios:
-      ci:
-        before: []
-```
-
-A scenario can also swap the `sink` or `format`. A scenario that a channel doesn't name leaves the channel as it is.
 
 ## Setup in the Log
 
