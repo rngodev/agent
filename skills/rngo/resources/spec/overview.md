@@ -131,3 +131,9 @@ Must be an object of named signals. See the [signal reference](/docs/spec/signal
 Custom generator types that may be used within an effect.
 
 Must be an object of named custom generator type. See the [custom generator types reference](/docs/spec/generator#custom-types) for how to define one.
+
+### `scenarios` — optional
+
+Named changes to the rest of the spec, applied by [`rngo eval --scenario`](/docs/cli/eval#scenario).
+
+Must be an object of named scenarios. See the [scenario reference](/docs/spec/scenario) for how to define one.

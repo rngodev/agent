@@ -8,9 +8,6 @@ prototypes:
     channel: db
     start: now - years(2)
     end: now
-    scenarios:
-      small:
-        start: now - months(2)
 effects:
   user.create:
     prototype: backfill
@@ -20,19 +17,7 @@ effects:
 
 By referencing the `backfill` prototype, the `user.create` effect will use the prototype's `channel`, `start` and `end` attributes.
 
-Additionally, the `backfill` prototype defines one **scenario**, which means that when the CLI [eval command](/docs/cli/eval) is run like this:
-
-```bash
-rngo eval --scenario small
-```
-
-The prototype will effectively be:
-
-```yaml
-channel: db
-start: now - months(2)
-end: now
-```
+A [scenario](/docs/spec/scenario) can change a prototype for particular evals, e.g. to shorten a backfill in CI.
 
 ## Default
 
@@ -67,28 +52,3 @@ An effect may override its prototype's end.
 The maximum number of inputs each member effect emits, by default. Must be a positive integer.
 
 An effect may override its prototype's limit.
-
-### `scenarios` — optional
-
-An object of named overrides of `start` and `end`, which will be applied when the CLI eval is run with the corresponding `--scenario` flag.
-
-[Channels](/docs/spec/channel#scenarios) can declare scenarios too, to change their sink, format or setup. The `--scenario` flag applies every prototype and channel scenario with that name, and a name that none of them defines is an error.
-
-A single scenario key may be used across multiple prototypes:
-
-```yaml
-prototypes:
-  phaseOne:
-    start: now - years(2)
-    end: now - years(1)
-    scenarios:
-      small:
-        start: now - months(6)
-        end: now - months(3)
-  phaseTwo:
-    start: now - years(1)
-    end: now
-    scenarios:
-      small:
-        start: now - months(3)
-```

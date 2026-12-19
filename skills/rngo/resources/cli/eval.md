@@ -131,7 +131,9 @@ Ctrl-c also stops setup: the first ends any setup command or readiness check tha
 
 ### --scenario
 
-Run the eval for particular [prototype scenario](/docs/spec/prototype). Depending on the spec, this may change parameters for multiple effects, most commonly `start` and `end`, and the [sink, format or setup](/docs/spec/channel#scenarios) of channels.
+Apply the named [scenario](/docs/spec/scenario) to the spec before running the eval. A scenario can change any part of the spec, most commonly the `start` and `end` of prototypes or the setup of channels.
+
+A name that the spec doesn't define is an error.
 
 ### --stdout
 

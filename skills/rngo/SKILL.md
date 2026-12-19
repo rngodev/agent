@@ -93,9 +93,9 @@ channel needs per-eval preparation that the project would otherwise script aroun
 `before` step that truncates the tables a backfill loads (look for an existing truncate/reset script
 first), a `services` entry for a process only the eval uses (e.g. a headless browser), or a `ready` check
 on an app the user starts themselves. Setup doesn't start the app or its database; leave that to the
-project's own dev script. If CI prepares the system differently, add a channel `scenarios` entry that
-replaces or clears those fields (e.g. `before: []`). See the Setup section of
-`resources/spec/channel.md`.
+project's own dev script. If CI prepares the system differently, add a scenario that replaces or clears
+those fields (e.g. `before: []`). See the Setup section of `resources/spec/channel.md`, and
+`resources/spec/scenario.md`.
 
 ## Step 3: Define effects
 
@@ -136,9 +136,13 @@ sensibly relative to it).
 
 When several effects share the same `channel`, `start` or `end`, define a **prototype** under the top-level
 `prototypes:` key and reference it from each effect with `prototype:` instead of repeating those fields.
-Prototypes can also declare `scenarios` (named overrides, e.g. a shorter backfill window) that are selected
-with `rngo eval --scenario <name>`. See `resources/spec/prototype.md`. Effects with no `prototype` use the
-spec's top-level `start`/`end` as the default prototype.
+See `resources/spec/prototype.md`. Effects with no `prototype` use the spec's top-level `start`/`end` as the
+default prototype.
+
+When some evals need a different spec (e.g. a shorter backfill window in CI), add a **scenario** at
+`.rngo/scenarios/{name}.yml`, selected with `rngo eval --scenario <name>`. It has the same shape as the
+spec, holds only what changes, and is merged over it. Prototypes and channels don't take `scenarios` of
+their own. See `resources/spec/scenario.md`.
 
 ## Step 4: Factor out repeated shapes
 
