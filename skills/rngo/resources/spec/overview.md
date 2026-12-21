@@ -17,7 +17,7 @@ start: now - years(5)
 end: now + minutes(3)
 channels:
   sqlite:
-    sink:
+    transport:
       type: stream
       command: sqlite3 db.sqlite
     format:

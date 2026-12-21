@@ -10,7 +10,7 @@ prototypes:
     end: now
 channels:
   db:
-    sink:
+    transport:
       type: stream
       command: psql -q $DATABASE_URL
     format:
@@ -66,20 +66,20 @@ That last rule means that changing a `type` leaves none of the old type's fields
 ```yaml
 channels:
   db:
-    sink:
+    transport:
       type: batch
       command: ./scripts/load.sh
       size: 500
 ```
 
-With this scenario, the sink is just `type: stdout`, with no `command` or `size`:
+With this scenario, the transport is just `type: stdout`, with no `command` or `size`:
 
 ```yaml
 scenarios:
   preview:
     channels:
       db:
-        sink:
+        transport:
           type: stdout
 ```
 
@@ -94,7 +94,7 @@ Every scenario is checked on every eval, whether or not it's selected. It's an e
 - the spec is missing something required once it's applied, such as an added effect with no `generator`
 - it adds a prototype that no effect uses, since that's probably a misspelled name
 
-Fields that are specific to a `type`, such as those of a generator or a sink, are only checked when the scenario is selected. To check one without running it:
+Fields that are specific to a `type`, such as those of a generator or a transport, are only checked when the scenario is selected. To check one without running it:
 
 ```bash
 rngo eval --dry-run --scenario ci

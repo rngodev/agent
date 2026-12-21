@@ -15,7 +15,7 @@ It takes no parameters. To build the command from structured input data, give th
 Sends inputs to an API using curl.
 
 ```yaml
-sink:
+transport:
   type: exec
 format:
   type: template

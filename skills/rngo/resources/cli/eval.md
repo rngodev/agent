@@ -68,7 +68,7 @@ Consider the following excerpt from a spec:
 ```yaml
 channels:
   db1:
-    sink:
+    transport:
       type: stream
       command: sqlite3 db1.sqlite
     format:

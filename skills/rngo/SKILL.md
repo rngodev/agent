@@ -22,7 +22,7 @@ Everything else in `resources/` is reference material to open as needed; don't r
 - `resources/guides/write-the-spec.md` — the general authoring methodology and file layout. Skim before
   writing your first effect, channel or signal in a session.
 - `resources/concepts.md` — the platform's core concepts (simulation, audit).
-- `resources/spec/{overview,channel,sink,effect,prototype,signal,generator,format}.md` — go deeper on any one part of the spec.
+- `resources/spec/{overview,channel,transport,effect,prototype,signal,generator,format}.md` — go deeper on any one part of the spec.
 - `resources/spec/generator/*.md` — every field of the 9 generator primitives (`array`, `constant`,
   `context`, `function`, `number`, `object`, `reference`, `select`, `string`). Open the relevant one
   whenever you're unsure what a field is called or does — don't guess.
@@ -47,7 +47,7 @@ and set up the defaults.
 
 `version` in `spec.yml` is the spec format version, currently `1`. Keep the one already there. A spec using
 `phases`, `schemas` or a channel `target` predates versioning: rename `schemas` to `generators`, replace
-`phases` with `prototypes`, and move the fields under `target` into the channel's `sink`. Unknown fields on effects,
+`phases` with `prototypes`, and move the fields under `target` into the channel's `transport`. Unknown fields on effects,
 triggers, scenarios, channels and custom generators are errors, so don't invent fields.
 
 ## Step 1: Find every system-under-test
@@ -74,18 +74,18 @@ command. A wrong hostname or port makes the whole channel useless.
 
 One channel per interface found above, at `.rngo/channels/{name}.yml`. Two decisions per channel:
 
-- **`sink.type`** — every channel has a `sink`, holding its `type` and that type's fields
+- **`transport.type`** — every channel has a `transport`, holding its `type` and that type's fields
   (`command`, ...). `stream` for something you pipe a long-lived connection into (a DB client,
   `tail -f` a log file); `exec` for a one-shot command per effect (a `curl` template hitting an API);
   `batch` to write inputs to files and run a command once per file (e.g. a bulk loader like
   `psql \copy`) — best when it's the only channel receiving inputs, since interleaving with other
-  channels forces tiny batches. See `resources/spec/sink/*.md`.
-- **`format.type`** — on the channel, next to `sink`: `sql` if the interface accepts SQL insert
+  channels forces tiny batches. See `resources/spec/transport/*.md`.
+- **`format.type`** — on the channel, next to `transport`: `sql` if the interface accepts SQL insert
   statements (most relational DBs); `csv` for one CSV row per input (pairs with `batch` +
   `split: effect` for bulk loaders); `template` to build any other text, such as a `curl` command.
   Omit `format` to send the input's data as JSON.
 
-Read `resources/spec/channel.md` and `resources/spec/sink.md` for the full field reference, and the sink
+Read `resources/spec/channel.md` and `resources/spec/transport.md` for the full field reference, and the transport
 pages for worked examples (Postgres, cURL, log tailing), before writing one from scratch.
 
 Add **setup** fields (`services`, `before`, `ready`, `after`, at the channel's top level) when the
