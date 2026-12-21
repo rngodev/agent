@@ -1,6 +1,6 @@
 # template
 
-Builds a string by running the input through a [Handlebars](https://handlebarsjs.com/guide/#language-features) template. Typically paired with an [`exec`](/docs/spec/sink/exec) sink.
+Builds a string by running the input through a [Handlebars](https://handlebarsjs.com/guide/#language-features) template. Typically paired with an [`exec`](/docs/spec/transport/exec) transport.
 
 ## Parameters
 
@@ -18,7 +18,7 @@ The Handlebars template string. It can reference the following fields:
 ### cURL
 
 ```yaml
-sink:
+transport:
   type: exec
 format:
   type: template

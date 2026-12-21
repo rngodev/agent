@@ -5,19 +5,19 @@
 ```yaml
 channels:
   db:
-    sink:
+    transport:
       type: stream
       command: psql -q $DATABASE_URL
     format:
       type: sql
   api:
-    sink:
+    transport:
       type: exec
     format:
       type: template
       template: curl -sS -X {{data.method}} $API_BASE_URL{{{data.path}}}
   log:
-    sink:
+    transport:
       type: stream
       command: tail -F logs/app.log
 ```
@@ -31,15 +31,15 @@ A channel _may_ produce outputs, which could be either:
 
 In either case, every output is added to the log and may be included in a [signal](/docs/spec/signal).
 
-Interactive outputs always include an `input_id` foreign key to the input that caused it. Currently, these will only come from channels with an `exec` sink.
+Interactive outputs always include an `input_id` foreign key to the input that caused it. Currently, these will only come from channels with an `exec` transport.
 
-Ambient outputs come from `stream` and `batch` sinks, and from a channel's [setup](#setup). They may come from channels that take inputs, or from read-only channels.
+Ambient outputs come from `stream` and `batch` transports, and from a channel's [setup](#setup). They may come from channels that take inputs, or from read-only channels.
 
 ## Fields
 
-### `sink` — required
+### `transport` — required
 
-How the channel delivers inputs: a `type`, such as `exec`, `stream` or `batch`, plus that type's own fields. See the [sink reference](/docs/spec/sink).
+How the channel delivers inputs: a `type`, such as `exec`, `stream` or `batch`, plus that type's own fields. See the [transport reference](/docs/spec/transport).
 
 ### `format` — optional
 
@@ -62,7 +62,7 @@ A channel's setup prepares the system it talks to, so `rngo eval` can be the who
 ```yaml
 channels:
   db:
-    sink:
+    transport:
       type: batch
       split: effect
       command: psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -c "\copy $RNGO_BATCH_TABLE ($RNGO_BATCH_COLUMNS) FROM pstdin WITH (FORMAT csv)"
@@ -71,7 +71,7 @@ channels:
     before:
       - psql -X -q -v ON_ERROR_STOP=1 "$DATABASE_URL" -c 'TRUNCATE posts, authors RESTART IDENTITY CASCADE'
   browser:
-    sink:
+    transport:
       type: exec
     format:
       type: template
@@ -96,7 +96,7 @@ A channel's setup runs only when the eval sends inputs to it: when an effect nam
 
 Only then does the eval send its first input. Once the eval ends, however it ends (finished, failed or stopped with ctrl-c), rngo stops the services it started, last started first, then runs every channel's `after` steps.
 
-Setup commands run in the same shell as [`exec`](/docs/spec/sink/exec), [`stream`](/docs/spec/sink/stream) and [`batch`](/docs/spec/sink/batch) sink commands, so they can use the variables in the local `.env`.
+Setup commands run in the same shell as [`exec`](/docs/spec/transport/exec), [`stream`](/docs/spec/transport/stream) and [`batch`](/docs/spec/transport/batch) transport commands, so they can use the variables in the local `.env`.
 
 ### `services` — optional
 
@@ -137,7 +137,7 @@ A channel's `scenarios` override its fields when `rngo eval` runs with that `--s
 ```yaml
 channels:
   db:
-    sink:
+    transport:
       type: batch
       # ...
     before:
@@ -147,7 +147,7 @@ channels:
         before: []
 ```
 
-A scenario can also swap the `sink` or `format`. A scenario that a channel doesn't name leaves the channel as it is.
+A scenario can also swap the `transport` or `format`. A scenario that a channel doesn't name leaves the channel as it is.
 
 ## Setup in the Log
 

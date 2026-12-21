@@ -2,11 +2,11 @@
 
 Runs the specified `command` in a sub-shell prior to the start of an eval, then pipes each input to the sub-shell's stdin.
 
-Similar to [`exec`](/docs/spec/sink/exec), the `command` can take advantage of shell features and reference environment variables in the local `.env`.
+Similar to [`exec`](/docs/spec/transport/exec), the `command` can take advantage of shell features and reference environment variables in the local `.env`.
 
 Any data received from stdout or stderr is recorded as an ambient [output](/docs/spec/channel#output), i.e. one that does not reference any input.
 
-A `stream` sink may also be used to implement a read-only channel - i.e. one that no input is routed to - since the channel records stdout and stderr regardless of effect input.
+A `stream` transport may also be used to implement a read-only channel - i.e. one that no input is routed to - since the channel records stdout and stderr regardless of effect input.
 
 ## Parameters
 
@@ -21,7 +21,7 @@ The command to run in a sub-shell.
 Use the channel's **sql** `format` to pipe SQL statements into `psql`'s stdin.
 
 ```yaml
-sink:
+transport:
   type: stream
   command: psql -q $DATABASE_URL
 format:
@@ -33,7 +33,7 @@ format:
 Receive signals from a log file. This is an example of a read-only channel, meaning no effects will be sent to it.
 
 ```yaml
-sink:
+transport:
   type: stream
   command: tail -F logs/app.log
 ```
