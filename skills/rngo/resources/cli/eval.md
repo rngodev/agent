@@ -85,7 +85,7 @@ In this case, all inputs from the `invoice.create` effect will be piped to the `
 
 ## Setup
 
-Before sending any input, `rngo eval` runs the [setup](/docs/spec/channel#setup) of each channel it will send inputs to: it starts their services, runs their `before` steps and waits for their readiness checks, printing each as it goes. When the eval ends, it stops the services and runs the `after` steps.
+Before sending any input, `rngo eval` runs the [setup](/docs/spec/channel#setup) of each channel it will send inputs to: it runs their setup steps in order, starting services, running commands and waiting on checks, printing each as it goes. When the eval ends, it runs their teardown steps, then stops the services.
 
 If setup fails, the eval sends nothing and exits with a code of 1, printing what failed with its last lines of output. Setup's output and timings are recorded in the eval's log either way.
 
@@ -127,7 +127,7 @@ The default behavior is to send inputs immediately. This flag will have no impac
 
 An input is only logged once it is due. Stopping with ctrl-c ends the wait, audits what ran, and exits with code 1; a second ctrl-c exits immediately.
 
-Ctrl-c also stops setup: the first ends any setup command or readiness check that's running, then stops services and runs `after` steps as usual; a second kills the services and exits without running `after` steps.
+Ctrl-c also stops setup: the first ends any setup step that's running, then runs teardown steps and stops services as usual; a second kills the services and exits without running the rest of teardown.
 
 ### --scenario
 
