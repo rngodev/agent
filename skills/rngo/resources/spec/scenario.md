@@ -15,10 +15,12 @@ channels:
       command: psql -q $DATABASE_URL
     format:
       type: sql
-    setup:
+    hooks:
       truncate:
-        type: command
-        command: ./scripts/truncate.sh
+        phase: setup
+        run:
+          type: command
+          command: ./scripts/truncate.sh
 scenarios:
   ci:
     prototypes:
@@ -26,7 +28,7 @@ scenarios:
         start: now - months(2)
     channels:
       db:
-        setup:
+        hooks:
           truncate: null
 ```
 
@@ -36,7 +38,7 @@ When the eval is run like this:
 rngo eval --scenario ci
 ```
 
-The `backfill` prototype starts two months ago instead of two years ago, and the `db` channel doesn't run its `truncate` step. Everything else stays as written. Without `--scenario`, scenarios change nothing.
+The `backfill` prototype starts two months ago instead of two years ago, and the `db` channel doesn't run its `truncate` hook. Everything else stays as written. Without `--scenario`, scenarios change nothing.
 
 A scenario can also go in its own file, named after it. The `ci` scenario above would be `.rngo/scenarios/ci.yml`:
 
@@ -46,7 +48,7 @@ prototypes:
     start: now - months(2)
 channels:
   db:
-    setup:
+    hooks:
       truncate: null
 ```
 
@@ -62,7 +64,7 @@ A scenario is merged into the spec by these rules:
 
 - **Objects** merge key by key. Anything the scenario doesn't mention keeps its value, so an empty object (`{}`) changes nothing.
 - **Any other value**, including a list, replaces the original. There is no way to change a single item of a list.
-- **`null`** removes a key. For example, `truncate: null` under a channel's `setup` removes that step, and `user.create: null` under `effects` removes that effect.
+- **`null`** removes a key. For example, `truncate: null` under a channel's `hooks` removes that hook, and `user.create: null` under `effects` removes that effect.
 - **An object with a different `type`** replaces the original object instead of merging with it.
 
 That last rule means that changing a `type` leaves none of the old type's fields behind. For example, take this channel:

@@ -3,10 +3,10 @@
 Evaluates a [spec](/docs/spec). By default, it:
 
 1. builds the spec based upon the `.rngo` directory
-2. runs each channel's [setup](/docs/spec/channel#setup)
+2. runs each channel's setup [hooks](/docs/spec/channel#hooks)
 3. runs the simulation locally
 4. routes the inputs to the appropriate [channels](/docs/spec/channel)
-5. tears down the channels' setup
+5. runs the channels' teardown hooks
 6. records all data in the local eval directory
 
 ## Building a Spec
@@ -83,11 +83,11 @@ effects:
 
 In this case, all inputs from the `invoice.create` effect will be piped to the `sqlite3 db1.sqlite` command.
 
-## Setup
+## Hooks
 
-Before sending any input, `rngo eval` runs the [setup](/docs/spec/channel#setup) of each channel it will send inputs to: it runs their setup steps in order, starting services, running commands and waiting on checks, printing each as it goes. When the eval ends, it runs their teardown steps, then stops the services.
+Before sending any input, `rngo eval` runs the `setup` [hooks](/docs/spec/channel#hooks) of each channel it will send inputs to, each once the hooks it needs have succeeded: starting services, running commands and waiting on checks, printing each as it goes. When the eval ends, it runs their `teardown` hooks, then stops the services. A teardown hook that fails or is skipped is printed as a warning.
 
-If setup fails, the eval sends nothing and exits with a code of 1, printing what failed with its last lines of output. Setup's output and timings are recorded in the eval's log either way.
+If a setup hook fails, the eval sends nothing and exits with a code of 1, printing what failed with its last lines of output. Hooks' output and timings are recorded in the eval's log either way.
 
 ## Capturing Outputs
 
@@ -113,7 +113,7 @@ The last eval will be symlinked at
 
 ### --dry-run
 
-Check that the simulation can be built, and do nothing else. If it fails, a code of 1 will be returned. Channels' setup is checked, but not run.
+Check that the simulation can be built, and do nothing else. If it fails, a code of 1 will be returned. Channels' hooks are checked, but not run.
 
 ### --limit
 
@@ -127,14 +127,14 @@ The default behavior is to send inputs immediately. This flag will have no impac
 
 An input is only logged once it is due. Stopping with ctrl-c ends the wait, audits what ran, and exits with code 1; a second ctrl-c exits immediately.
 
-Ctrl-c also stops setup: the first ends any setup step that's running, then runs teardown steps and stops services as usual; a second kills the services and exits without running the rest of teardown.
+Ctrl-c also stops setup: the first ends any setup hooks that are running, then runs teardown hooks and stops services as usual; a second kills the services and exits without running the rest of teardown.
 
 ### --scenario
 
-Apply the named [scenario](/docs/spec/scenario) to the spec before running the eval. A scenario can change any part of the spec, most commonly the `start` and `end` of prototypes or the setup of channels.
+Apply the named [scenario](/docs/spec/scenario) to the spec before running the eval. A scenario can change any part of the spec, most commonly the `start` and `end` of prototypes or the hooks of channels.
 
 A name that the spec doesn't define is an error.
 
 ### --stdout
 
-Write inputs to stdout instead of sending them to their channels. Each channel's format still applies, and inputs from effects without a channel are not printed. No channel's setup runs.
+Write inputs to stdout instead of sending them to their channels. Each channel's format still applies, and inputs from effects without a channel are not printed. No channel's hooks run.

@@ -88,15 +88,16 @@ One channel per interface found above, at `.rngo/channels/{name}.yml`. Two decis
 Read `resources/spec/channel.md` and `resources/spec/transport.md` for the full field reference, and the transport
 pages for worked examples (Postgres, cURL, log tailing), before writing one from scratch.
 
-Add **`setup`** steps (and **`teardown`** steps, if anything needs cleaning up) when the channel needs
-per-eval preparation that the project would otherwise script around `rngo eval`. Each is a map of named
-steps, run in the order written, each with a `type`: a `command` step that truncates the tables a
-backfill loads (look for an existing truncate/reset script first), a `service` step for a process only
-the eval uses (e.g. a headless browser) followed by a `wait` step until it answers, or a `wait` step on
-an app the user starts themselves. Setup doesn't start the app or its database; leave that to the
-project's own dev script. If CI prepares the system differently, add a scenario that removes the step by
-name (e.g. `channels.db.setup.truncate-db: null`). See the Setup section of `resources/spec/channel.md`,
-and `resources/spec/scenario.md`.
+Add **`hooks`** when the channel needs per-eval preparation that the project would otherwise script
+around `rngo eval`. Each named hook has a `phase` (`setup`, or `teardown` if anything needs cleaning up),
+a `run` with a `type`, and `needs` naming the hooks that must succeed first (map order means nothing):
+a `command` hook that truncates the tables a backfill loads (look for an existing truncate/reset script
+first), a `service` hook for a process only the eval uses (e.g. a headless browser) plus a `wait` hook
+that `needs` it, until it answers, or a `wait` hook on an app the user starts themselves. Hooks don't
+start the app or its database; leave that to the project's own dev script. If CI prepares the system
+differently, add a scenario that removes the hook by name (e.g. `channels.db.hooks.truncate-db: null`),
+along with any hook that `needs` it. See the Hooks section of `resources/spec/channel.md`, and
+`resources/spec/scenario.md`.
 
 ## Step 3: Define effects
 
