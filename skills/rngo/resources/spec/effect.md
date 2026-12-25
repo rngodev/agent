@@ -79,8 +79,9 @@ The key of the **channel** that receives the effect's inputs:
 ```yaml
 channels:
   mydb:
-    type: stream
-    command: sqlite3 db.sqlite
+    transport:
+      type: stream
+      command: sqlite3 db.sqlite
     format:
       type: sql
 effects:
@@ -115,7 +116,7 @@ In this case, the effect's metadata is meaningful to its "mysql" channel. Assumi
 
 Defines the structure and content of its inputs.
 
-See the [generator reference](/docs/spec/generator) for more details.
+See the [generator reference](/docs/spec/effect/generator) for more details.
 
 ## Examples
 

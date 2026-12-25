@@ -5,7 +5,7 @@
       "id": 0,
       "eval_name": "fresh-infer-blog-node-prisma",
       "prompt": "set up rngo for this project — infer channels and effects from the codebase.",
-      "expected_output": "A .rngo/ directory with spec.yml, a db channel (type stream, format.type sql, pointed at the local Postgres via psql/DATABASE_URL), and one effect per Prisma model (User, Post, Comment) with generators that faithfully translate each field: uuid ids as unanchored string patterns, the PostStatus enum as select/constant, isAdmin as select/constant true|false, nullable body as select-with-null, authorId/postId as reference+function.",
+      "expected_output": "A .rngo/ directory with spec.yml, a db channel (transport.type stream, format.type sql, pointed at the local Postgres via psql/DATABASE_URL), and one effect per Prisma model (User, Post, Comment) with generators that faithfully translate each field: uuid ids as unanchored string patterns, the PostStatus enum as select/constant, isAdmin as select/constant true|false, nullable body as select-with-null, authorId/postId as reference+function.",
       "files": [],
       "assertions": [
         "the .rngo directory (produced by rngo eval --stdout with no parse error) contains a db channel and effects for user, post, and comment creation",

@@ -6,7 +6,7 @@ Randomly generates an object based upon the provided `properties` keyword.
 
 ### `properties` — required
 
-An object that maps object property names to [generator](/docs/spec/generator) definitions.
+An object that maps object property names to [generator](/docs/spec/effect/generator) definitions.
 
 ## Examples
 

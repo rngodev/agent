@@ -1,4 +1,5 @@
-type: stream
-command: sqlite3 db.sqlite
+transport:
+  type: stream
+  command: sqlite3 db.sqlite
 format:
   type: sql

@@ -6,11 +6,7 @@ Since the commands run in the shell, they can make use of features like quoting,
 
 The stdout and stderr of each command's sub-shell is recorded as an interactive [output](/docs/spec/channel#output), i.e. it includes the ID of the input that triggered it.
 
-## Parameters
-
-### `format` — optional
-
-How to format the input prior to running as a command. See the [format reference](/docs/spec/format).
+It takes no parameters. To build the command from structured input data, give the channel a [format](/docs/spec/channel/format), such as a [`template`](/docs/spec/channel/format/template).
 
 ## Examples
 
@@ -19,10 +15,11 @@ How to format the input prior to running as a command. See the [format reference
 Sends inputs to an API using curl.
 
 ```yaml
-type: exec
+transport:
+  type: exec
 format:
   type: template
   template: curl -sS -X {{data.method}} ${API_BASE_URL:-http://localhost:5173}{{data.path}}
 ```
 
-This uses a [`template`](/docs/spec/format/template) format that expects the effect data to include `method` and `path` fields. The `API_BASE_URL` can be picked up either from the environment, or a local `.env`.
+This uses a [`template`](/docs/spec/channel/format/template) format that expects the effect data to include `method` and `path` fields. The `API_BASE_URL` can be picked up either from the environment, or a local `.env`.

@@ -8,7 +8,7 @@ In particular, the spec describes behavior in terms of:
 - [effects](/docs/spec/effect), which model individual inputs to the system
 - [signals](/docs/spec/signal), which aggregate and classify inputs, outputs and metadata
 - [channels](/docs/spec/channel), which model system interfaces
-- [generators](/docs/spec/generator), which allow for shared data among effects
+- [generators](/docs/spec/effect/generator), which allow for shared data among effects
 
 So, our goal is to write a spec for your system that has realistic effects and comprehensive signals.
 
@@ -39,8 +39,9 @@ You should define a [channel](/docs/spec/channel) for any system interface that 
 For example, here's a channel for a Postgres DB that might live at `.rngo/channels/db.yml`:
 
 ```yaml
-type: stream
-command: psql -q $DATABASE_URL
+transport:
+  type: stream
+  command: psql -q $DATABASE_URL
 format:
   type: sql
 ```
@@ -131,8 +132,8 @@ although in many cases the signals themselves will be the source of truth.
 
 ## Generators
 
-You should avoid duplicating a [generator](/docs/spec/generator) across multiple effects. Instead, add a
-[custom generator type](/docs/spec/generator#custom-types) and reference it by name.
+You should avoid duplicating a [generator](/docs/spec/effect/generator) across multiple effects. Instead, add a
+[custom generator type](/docs/spec/custom-generator) and reference it by name.
 
 For example, if you add the following at `.rngo/generators/uuid.yml`:
 

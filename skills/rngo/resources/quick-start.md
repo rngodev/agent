@@ -13,7 +13,8 @@ version: 1
 seed: 1
 channels:
   out:
-    type: stdout
+    transport:
+      type: stdout
 effects:
   users.create:
     channel: out

@@ -9,7 +9,9 @@ The delivery conditions are:
 - the eval is about to wait for an input's timestamp in [`--realtime`](/docs/cli/eval) mode
 - the eval finishes, or is cancelled (e.g via ctrl-c)
 
-Like [`exec`](/docs/spec/channel/exec) and [`stream`](/docs/spec/channel/stream), the `command` can use shell features and reference environment variables in the local `.env`.
+Like [`exec`](/docs/spec/channel/transport/exec) and [`stream`](/docs/spec/channel/transport/stream), the `command` can use shell features and reference environment variables in the local `.env`.
+
+Each input is appended to the file in the channel's [format](/docs/spec/channel/format), if it has one.
 
 The `command` gets the path to the batch file via the `RNGO_BATCH_FILE` variable. It also receives the contents of that batch file via stdin.
 
@@ -29,15 +31,11 @@ The maximum number of inputs per batch. Defaults to `10000`.
 
 Set to `effect` to write a separate file for each effect, and run the command once per file. See [Effect Splitting](#effect-splitting).
 
-### `format` — optional
-
-How to format each input before appending it to the batch file. See the [format reference](/docs/spec/format).
-
 ## Delivery
 
-When interleaving inputs between a batch channel and one or more other channels, rngo will always deliver the current batch channel file prior to sending inputs to the other channels to ensure any references are in place.
+When interleaving inputs between a batch transport's channel and one or more other channels, rngo will always deliver the current batch file prior to sending inputs to the other channels to ensure any references are in place.
 
-This tends to result in small batch files, and so should be avoided - batch channels ideally operate to the exclusion of other channels.
+This tends to result in small batch files, and so should be avoided - batch transports ideally operate to the exclusion of other channels.
 
 Once a `command` succeeds, the batch file is deleted. If the command exits with a non-zero status, the eval fails and the file is kept so you can inspect it.
 
@@ -45,7 +43,7 @@ Once a `command` succeeds, the batch file is deleted. If the command exits with 
 
 Bulk loaders like PostgreSQL `COPY`, MySQL `LOAD DATA LOCAL INFILE`, SQLite `.import` and DuckDB `read_csv` are much faster than batched inserts, but expect one CSV file per table.
 
-With `split: effect`, each batch writes one file per effect, then runs the command once per file. Paired with the [`csv`](/docs/spec/format/csv) format, the `command` can then leverage a bulk loader.
+With `split: effect`, each batch writes one file per effect, then runs the command once per file. Paired with the [`csv`](/docs/spec/channel/format/csv) format, the `command` can then leverage a bulk loader.
 
 The command gets these additional variables:
 
@@ -57,13 +55,13 @@ Also, `size` still counts the batch as a whole, not per effect.
 
 ### Load Order
 
-When delivering the batch, rngo avoids foreign key violations by ensuring that an effect's file will only be loaded after any effects it references through a [`reference`](/docs/spec/generator/reference) generator or an effect trigger.
+When delivering the batch, rngo avoids foreign key violations by ensuring that an effect's file will only be loaded after any effects it references through a [`reference`](/docs/spec/effect/generator/reference) generator or an effect trigger.
 
 For the same reason, rngo guarantees that inputs from a effect that references itself are loaded in generation order (even if input schema changes - see below).
 
 ### Schema Splitting
 
-If an effect generates inputs with multiple schemas (e.g. with a top-level [`select`](/docs/spec/generator/select) generator), inputs that share a schema will be grouped together.
+If an effect generates inputs with multiple schemas (e.g. with a top-level [`select`](/docs/spec/effect/generator/select) generator), inputs that share a schema will be grouped together.
 
 For object inputs, the `command` can reference a batch's keys via the following environment variables:
 
@@ -91,12 +89,13 @@ expect: result == 0
 Load each batch of SQL inserts in a single transaction with `psql`.
 
 ```yaml
-type: batch
-command: >-
-  psql -X -q -1
-  -v ON_ERROR_STOP=1
-  -f "$RNGO_BATCH_FILE"
-  "$DATABASE_URL"
+transport:
+  type: batch
+  command: >-
+    psql -X -q -1
+    -v ON_ERROR_STOP=1
+    -f "$RNGO_BATCH_FILE"
+    "$DATABASE_URL"
 format:
   type: sql
 ```
@@ -106,14 +105,15 @@ format:
 Bulk load one CSV file per effect with `\copy`.
 
 ```yaml
-type: batch
-split: effect
-command: >-
-  psql -X
-  -v ON_ERROR_STOP=1
-  "$DATABASE_URL"
-  -c "\copy $RNGO_BATCH_TABLE_QUOTED ($RNGO_BATCH_COLUMNS_QUOTED)
-  FROM pstdin WITH (FORMAT csv)"
+transport:
+  type: batch
+  split: effect
+  command: >-
+    psql -X
+    -v ON_ERROR_STOP=1
+    "$DATABASE_URL"
+    -c "\copy $RNGO_BATCH_TABLE_QUOTED ($RNGO_BATCH_COLUMNS_QUOTED)
+    FROM pstdin WITH (FORMAT csv)"
 format:
   type: csv
 ```
