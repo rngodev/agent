@@ -34,7 +34,7 @@ If not specified, the [default prototype](/docs/spec/prototype#default) will be 
 
 ### `trigger` — optional
 
-An effect's **trigger** defines when it emits inputs. If not specified, an effect will emit roughly one input per day.
+An effect's **trigger** defines when it emits inputs. If not specified, an effect with both an `end` and a `limit` spreads its inputs across its window. Any other effect emits roughly one input per day.
 
 The value is in Hertz but is also an [expression](/docs/reference/expressions), so you can use the more readable `hz` function instead of a raw number:
 
@@ -70,7 +70,7 @@ May be expressed as either an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601)
 
 The maximum number of inputs the effect emits. Must be a positive integer. Defaults to the [prototype's](/docs/spec/prototype) `limit`.
 
-If both `end` and `limit` are set, the effect ends at whichever comes first.
+If both `end` and `limit` are set along with a `trigger`, the effect ends at whichever comes first. Without a `trigger`, it emits exactly `limit` inputs, spread between its `start` and `end`, which must be at least `limit` milliseconds apart.
 
 ### `channel` — optional
 
