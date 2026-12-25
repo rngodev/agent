@@ -18,6 +18,6 @@ If a channel does not specify a format, the input's JSON-encoded data is sent as
 
 A format is represented as a [discriminated union](/docs/spec#discriminated-unions) of primitive types:
 
-- [template](/docs/spec/format/template) - builds a string using a Handlebars template
-- [sql](/docs/spec/format/sql) - formats the input as SQL insert
-- [csv](/docs/spec/format/csv) - formats the input's data as a CSV row
+- [template](/docs/spec/channel/format/template) - builds a string using a Handlebars template
+- [sql](/docs/spec/channel/format/sql) - formats the input as SQL insert
+- [csv](/docs/spec/channel/format/csv) - formats the input's data as a CSV row

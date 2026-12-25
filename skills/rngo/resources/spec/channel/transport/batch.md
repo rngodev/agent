@@ -9,9 +9,9 @@ The delivery conditions are:
 - the eval is about to wait for an input's timestamp in [`--realtime`](/docs/cli/eval) mode
 - the eval finishes, or is cancelled (e.g via ctrl-c)
 
-Like [`exec`](/docs/spec/transport/exec) and [`stream`](/docs/spec/transport/stream), the `command` can use shell features and reference environment variables in the local `.env`.
+Like [`exec`](/docs/spec/channel/transport/exec) and [`stream`](/docs/spec/channel/transport/stream), the `command` can use shell features and reference environment variables in the local `.env`.
 
-Each input is appended to the file in the channel's [format](/docs/spec/format), if it has one.
+Each input is appended to the file in the channel's [format](/docs/spec/channel/format), if it has one.
 
 The `command` gets the path to the batch file via the `RNGO_BATCH_FILE` variable. It also receives the contents of that batch file via stdin.
 
@@ -43,7 +43,7 @@ Once a `command` succeeds, the batch file is deleted. If the command exits with 
 
 Bulk loaders like PostgreSQL `COPY`, MySQL `LOAD DATA LOCAL INFILE`, SQLite `.import` and DuckDB `read_csv` are much faster than batched inserts, but expect one CSV file per table.
 
-With `split: effect`, each batch writes one file per effect, then runs the command once per file. Paired with the [`csv`](/docs/spec/format/csv) format, the `command` can then leverage a bulk loader.
+With `split: effect`, each batch writes one file per effect, then runs the command once per file. Paired with the [`csv`](/docs/spec/channel/format/csv) format, the `command` can then leverage a bulk loader.
 
 The command gets these additional variables:
 
@@ -55,13 +55,13 @@ Also, `size` still counts the batch as a whole, not per effect.
 
 ### Load Order
 
-When delivering the batch, rngo avoids foreign key violations by ensuring that an effect's file will only be loaded after any effects it references through a [`reference`](/docs/spec/generator/reference) generator or an effect trigger.
+When delivering the batch, rngo avoids foreign key violations by ensuring that an effect's file will only be loaded after any effects it references through a [`reference`](/docs/spec/effect/generator/reference) generator or an effect trigger.
 
 For the same reason, rngo guarantees that inputs from a effect that references itself are loaded in generation order (even if input schema changes - see below).
 
 ### Schema Splitting
 
-If an effect generates inputs with multiple schemas (e.g. with a top-level [`select`](/docs/spec/generator/select) generator), inputs that share a schema will be grouped together.
+If an effect generates inputs with multiple schemas (e.g. with a top-level [`select`](/docs/spec/effect/generator/select) generator), inputs that share a schema will be grouped together.
 
 For object inputs, the `command` can reference a batch's keys via the following environment variables:
 

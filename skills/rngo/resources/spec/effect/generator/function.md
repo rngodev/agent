@@ -10,7 +10,7 @@ The [CEL](https://github.com/google/cel-spec) expression.
 
 ### `variables` — optional
 
-An object of named [generator](/docs/spec/generator) definitions that may be referenced in `expression`.
+An object of named [generator](/docs/spec/effect/generator) definitions that may be referenced in `expression`.
 
 ## Examples
 

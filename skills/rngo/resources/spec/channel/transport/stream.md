@@ -2,7 +2,7 @@
 
 Runs the specified `command` in a sub-shell prior to the start of an eval, then pipes each input to the sub-shell's stdin.
 
-Similar to [`exec`](/docs/spec/transport/exec), the `command` can take advantage of shell features and reference environment variables in the local `.env`.
+Similar to [`exec`](/docs/spec/channel/transport/exec), the `command` can take advantage of shell features and reference environment variables in the local `.env`.
 
 Any data received from stdout or stderr is recorded as an ambient [output](/docs/spec/channel#output), i.e. one that does not reference any input.
 

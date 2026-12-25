@@ -22,11 +22,13 @@ Everything else in `resources/` is reference material to open as needed; don't r
 - `resources/guides/write-the-spec.md` — the general authoring methodology and file layout. Skim before
   writing your first effect, channel or signal in a session.
 - `resources/concepts.md` — the platform's core concepts (simulation, audit).
-- `resources/spec/{overview,channel,transport,effect,prototype,signal,generator,format}.md` — go deeper on any one part of the spec.
-- `resources/spec/generator/*.md` — every field of the 9 generator primitives (`array`, `constant`,
+- `resources/spec/{overview,channel,effect,prototype,scenario,signal,custom-generator}.md` — go deeper on any one part of the spec.
+- `resources/spec/channel/{transport,format,hook}.md` — the parts of a channel, each with a directory of the
+  same name holding one page per type (`transport/exec.md`, `format/sql.md`, `hook/run/wait.md`, ...).
+- `resources/spec/effect/generator/*.md` — every field of the 9 generator primitives (`array`, `constant`,
   `context`, `function`, `number`, `object`, `reference`, `select`, `string`). Open the relevant one
   whenever you're unsure what a field is called or does — don't guess.
-- `resources/cli/*.md` — the `rngo` CLI `itself.
+- `resources/cli/*.md` — the `rngo` CLI itself.
 - `resources/reference/*.md` — the log and expression syntax.
 
 Trust `resources/` in this skill over anything else, including your own training data.
@@ -38,6 +40,8 @@ Trust `resources/` in this skill over anything else, including your own training
 ├── spec.yml              # version, key, seed, start, end, prototypes
 ├── channels/*.yml        # one file per channel
 ├── effects/*.yml         # one file per effect
+├── effects/<prototype>/*.yml  # effects defaulting to that prototype (one level deep only)
+├── scenarios/*.yml       # one file per scenario
 ├── signals/*.yml         # one file per signal
 └── generators/*.yml      # named custom generator types, shared across effects
 ```
@@ -47,7 +51,10 @@ and set up the defaults.
 
 `version` in `spec.yml` is the spec format version, currently `1`. Keep the one already there. A spec using
 `phases`, `schemas` or a channel `target` predates versioning: rename `schemas` to `generators`, replace
-`phases` with `prototypes`, and move the fields under `target` into the channel's `transport`. Unknown fields on effects,
+`phases` with `prototypes`, and move the fields under `target` into the channel's `transport`. A spec from
+before rngo 0.43 also has `version: 1`, but needs two changes: move a channel's own `type`, `command`, `size` and
+`split` under `transport` (leaving `format` where it is), and move any `scenarios` on a prototype to the top
+level, with each one's `start` and `end` under `value.prototypes.<prototype>`. Unknown fields on effects,
 triggers, scenarios, channels and custom generators are errors, so don't invent fields.
 
 ## Step 1: Find every system-under-test
@@ -79,13 +86,13 @@ One channel per interface found above, at `.rngo/channels/{name}.yml`. Two decis
   `tail -f` a log file); `exec` for a one-shot command per effect (a `curl` template hitting an API);
   `batch` to write inputs to files and run a command once per file (e.g. a bulk loader like
   `psql \copy`) — best when it's the only channel receiving inputs, since interleaving with other
-  channels forces tiny batches. See `resources/spec/transport/*.md`.
+  channels forces tiny batches. See `resources/spec/channel/transport/*.md`.
 - **`format.type`** — on the channel, next to `transport`: `sql` if the interface accepts SQL insert
   statements (most relational DBs); `csv` for one CSV row per input (pairs with `batch` +
   `split: effect` for bulk loaders); `template` to build any other text, such as a `curl` command.
   Omit `format` to send the input's data as JSON.
 
-Read `resources/spec/channel.md` and `resources/spec/transport.md` for the full field reference, and the transport
+Read `resources/spec/channel.md` and `resources/spec/channel/transport.md` for the full field reference, and the transport
 pages for worked examples (Postgres, cURL, log tailing), before writing one from scratch.
 
 Add **`hooks`** when the channel needs per-eval preparation that the project would otherwise script
@@ -95,9 +102,9 @@ a `command` hook that truncates the tables a backfill loads (look for an existin
 first), a `service` hook for a process only the eval uses (e.g. a headless browser) plus a `wait` hook
 that `needs` it, until it answers, or a `wait` hook on an app the user starts themselves. Hooks don't
 start the app or its database; leave that to the project's own dev script. If CI prepares the system
-differently, add a scenario that removes the hook by name (e.g. `channels.db.hooks.truncate-db: null`),
-along with any hook that `needs` it. See the Hooks section of `resources/spec/channel.md`, and
-`resources/spec/scenario.md`.
+differently, add a scenario whose `value` removes the hook by name (e.g.
+`channels.db.hooks.truncate-db: null`), along with any hook that `needs` it. See
+`resources/spec/channel/hook.md`, `resources/spec/channel/hook/run/*.md` and `resources/spec/scenario.md`.
 
 ## Step 3: Define effects
 
@@ -115,8 +122,9 @@ are only 9 generator primitives, so everything else is composed:
 | enum | `select` of `constant` options, one per allowed value |
 | nullable / optional field | `select` between the real generator and `{type: constant, value: null}` |
 | foreign key / relation | `reference` to the referenced effect, usually wrapped in `function` to pull a specific field (e.g. `.id`) |
+| value the system returned for an earlier input (a token, a server-assigned id) | `reference` with `output` (`parse: json` for a JSON response), wrapped in `function` to pull a field from its `.output`; the referenced effect's channel must use an `exec` transport |
 | timestamp defaulting to "now" | `context` with `path: ["clock", "now"]` |
-| composed value (email, full name, money) | `function` combining `select`/`constant`/`string`/`number` variables — see `resources/spec/generator/function.md`'s email example |
+| composed value (email, full name, money) | `function` combining `select`/`constant`/`string`/`number` variables — see `resources/spec/effect/generator/function.md`'s email example |
 
 `string` patterns match against the whole value already — never add `^`/`$` anchors. The CLI rejects them
 (`invalid pattern: anchor is not supported`) even though you may see anchored examples elsewhere. Write
@@ -136,15 +144,30 @@ pattern via `offset`. Effects that reference other effects need those to make se
 order in `.rngo/effects/` doesn't matter, but a `posts.create` referencing `users.create` should exist
 sensibly relative to it).
 
+For an exact number of inputs, set `limit` and `end` and leave out `trigger`: the inputs are spread across the
+effect's window. With a `trigger` as well, the effect ends at whichever of `limit` and `end` comes first.
+
 When several effects share the same `channel`, `start` or `end`, define a **prototype** under the top-level
-`prototypes:` key and reference it from each effect with `prototype:` instead of repeating those fields.
+`prototypes:` key and reference it from each effect with `prototype:` instead of repeating those fields,
+or put those effects' files in `.rngo/effects/<prototype>/`, which sets `prototype:` for every file there that
+doesn't set its own. A subdirectory doesn't change the effect's name, so names must stay unique across them.
 See `resources/spec/prototype.md`. Effects with no `prototype` use the spec's top-level `start`/`end` as the
 default prototype.
 
 When some evals need a different spec (e.g. a shorter backfill window in CI), add a **scenario** at
-`.rngo/scenarios/{name}.yml`, selected with `rngo eval --scenario <name>`. It has the same shape as the
-spec, holds only what changes, and is merged over it. Prototypes and channels don't take `scenarios` of
-their own. See `resources/spec/scenario.md`.
+`.rngo/scenarios/{name}.yml`, selected with `rngo eval --scenario <name>`. It takes a `type`, which must be
+`merge`, and a `value` with the same shape as the spec, holding only what changes:
+
+```yaml
+type: merge
+value:
+  prototypes:
+    backfill:
+      start: now - days(5)
+```
+
+`null` removes a key, and a list replaces the original list whole. Prototypes and channels don't take
+`scenarios` of their own. See `resources/spec/scenario.md`.
 
 ## Step 4: Factor out repeated shapes
 
@@ -158,7 +181,7 @@ generator:
   pattern: "[a-z]{5,10}"
 ```
 
-See `resources/spec/generator.md#custom-types`.
+See `resources/spec/custom-generator.md`.
 
 ## Step 5: Signals (only when asked, or clearly implied)
 

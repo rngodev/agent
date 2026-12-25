@@ -23,13 +23,15 @@ channels:
           command: ./scripts/truncate.sh
 scenarios:
   ci:
-    prototypes:
-      backfill:
-        start: now - months(2)
-    channels:
-      db:
-        hooks:
-          truncate: null
+    type: merge
+    value:
+      prototypes:
+        backfill:
+          start: now - months(2)
+      channels:
+        db:
+          hooks:
+            truncate: null
 ```
 
 When the eval is run like this:
@@ -43,29 +45,37 @@ The `backfill` prototype starts two months ago instead of two years ago, and the
 A scenario can also go in its own file, named after it. The `ci` scenario above would be `.rngo/scenarios/ci.yml`:
 
 ```yaml
-prototypes:
-  backfill:
-    start: now - months(2)
-channels:
-  db:
-    hooks:
-      truncate: null
+type: merge
+value:
+  prototypes:
+    backfill:
+      start: now - months(2)
+  channels:
+    db:
+      hooks:
+        truncate: null
 ```
 
-## What It Can Change
+## Parameters
 
-A scenario has the same shape as the [spec](/docs/spec#parameters), but every field is optional. It can change anything in the spec except `version` and `scenarios`: the `seed`, the top-level `start` and `end`, [prototypes](/docs/spec/prototype), [effects](/docs/spec/effect), [channels](/docs/spec/channel), [generators](/docs/spec/generator) and [signals](/docs/spec/signal).
+### `type` — required
+
+How the scenario is applied to the spec. Must be `merge`, which [merges](#merging) `value` into it.
+
+### `value` — required
+
+The changes to make. Must be an object with the same shape as the [spec](/docs/spec#parameters), but every field is optional. It can change anything in the spec except `version` and `scenarios`: the `seed`, the top-level `start` and `end`, [prototypes](/docs/spec/prototype), [effects](/docs/spec/effect), [channels](/docs/spec/channel), [generators](/docs/spec/effect/generator) and [signals](/docs/spec/signal).
 
 It can also add things that the spec doesn't have, such as a channel that's only used in CI.
 
 ## Merging
 
-A scenario is merged into the spec by these rules:
+A `merge` scenario's `value` is merged into the spec by these rules:
 
-- **Objects** merge key by key. Anything the scenario doesn't mention keeps its value, so an empty object (`{}`) changes nothing.
+- **Objects** merge key by key. Anything `value` doesn't mention keeps its value, so an empty object (`{}`) changes nothing.
 - **Any other value**, including a list, replaces the original. There is no way to change a single item of a list.
 - **`null`** removes a key. For example, `truncate: null` under a channel's `hooks` removes that hook, and `user.create: null` under `effects` removes that effect.
-- **An object with a different `type`** replaces the original object instead of merging with it.
+- **An object with a different `type`**, such as a transport or a generator, replaces the original object instead of merging with it.
 
 That last rule means that changing a `type` leaves none of the old type's fields behind. For example, take this channel:
 
@@ -83,10 +93,12 @@ With this scenario, the transport is just `type: stdout`, with no `command` or `
 ```yaml
 scenarios:
   preview:
-    channels:
-      db:
-        transport:
-          type: stdout
+    type: merge
+    value:
+      channels:
+        db:
+          transport:
+            type: stdout
 ```
 
 The spec with the scenario applied is saved as `spec.rewritten.json` in the [eval's directory](/docs/cli/eval#capturing-outputs).
@@ -95,12 +107,13 @@ The spec with the scenario applied is saved as `spec.rewritten.json` in the [eva
 
 Every scenario is checked on every eval, whether or not it's selected. It's an error if:
 
-- it has an unknown field
-- it sets `version` or `scenarios`
+- its `type` or `value` is missing, or its `type` isn't `merge`
+- it has an unknown field, such as a `prototypes` that isn't under `value`
+- its `value` sets `version` or `scenarios`
 - the spec is missing something required once it's applied, such as an added effect with no `generator`
 - it adds a prototype that no effect uses, since that's probably a misspelled name
 
-Fields that are specific to a `type`, such as those of a generator or a transport, are only checked when the scenario is selected. To check one without running it:
+Fields that are specific to the `type` of a generator, transport, format or signal are only checked when the scenario is selected. To check one without running it:
 
 ```bash
 rngo eval --dry-run --scenario ci

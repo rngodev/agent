@@ -7,7 +7,33 @@ There are two ways of representing a spec:
 1. via a [Rust DSL](https://crates.io/crates/rngo)
 2. as a JSON (or YAML) object
 
-This reference will focus on the JSON / YAML representation. Here's an example:
+This reference will focus on the JSON / YAML representation.
+
+## Structure
+
+Every part of a spec has a place in this tree, and a page of its own. `<name>` is a key you choose; a `|` separates the types a [discriminated union](#discriminated-unions) can take.
+
+```tree
+spec
+├─ version, key, seed, start, end   [Parameters](#parameters)
+├─ scenarios.<name>                 [Scenario](/docs/spec/scenario)
+├─ prototypes.<name>                [Prototype](/docs/spec/prototype)
+├─ effects.<name>                   [Effect](/docs/spec/effect)
+│  └─ generator                     [Generator](/docs/spec/effect/generator): [array](/docs/spec/effect/generator/array) | [constant](/docs/spec/effect/generator/constant) | [context](/docs/spec/effect/generator/context) |
+│                                              [function](/docs/spec/effect/generator/function) | [number](/docs/spec/effect/generator/number) | [object](/docs/spec/effect/generator/object) |
+│                                              [reference](/docs/spec/effect/generator/reference) | [select](/docs/spec/effect/generator/select) | [string](/docs/spec/effect/generator/string)
+├─ generators.<name>                [Custom Generator](/docs/spec/custom-generator)
+├─ channels.<name>                  [Channel](/docs/spec/channel)
+│  ├─ transport                     [Transport](/docs/spec/channel/transport): [exec](/docs/spec/channel/transport/exec) | [stream](/docs/spec/channel/transport/stream) | [batch](/docs/spec/channel/transport/batch)
+│  ├─ format                        [Format](/docs/spec/channel/format): [csv](/docs/spec/channel/format/csv) | [sql](/docs/spec/channel/format/sql) | [template](/docs/spec/channel/format/template)
+│  └─ hooks.<name>                  [Hook](/docs/spec/channel/hook)
+│     └─ run                        [Run](/docs/spec/channel/hook/run): [command](/docs/spec/channel/hook/run/command) | [service](/docs/spec/channel/hook/run/service) | [wait](/docs/spec/channel/hook/run/wait)
+└─ signals.<name>                   [Signal](/docs/spec/signal): [sql](/docs/spec/signal/sql)
+```
+
+A generator can contain other generators (an `object`'s `properties`, an `array`'s `items`, and so on), so that branch nests as deep as the data does.
+
+## Example
 
 ```yaml
 version: 1
@@ -57,9 +83,10 @@ Several component types within a spec are represented as [discriminated unions](
 
 The spec component types that are represented as discriminated unions are:
 
-- [generator](/docs/spec/generator)
-- [format](/docs/spec/format)
-- [channel](/docs/spec/channel)
+- [generator](/docs/spec/effect/generator)
+- [transport](/docs/spec/channel/transport)
+- [format](/docs/spec/channel/format)
+- a hook's [run](/docs/spec/channel/hook/run)
 - [signal](/docs/spec/signal)
 
 You can see in the example above that each of these component types have a `type` parameter. In fact, the effect has a generator of type `object`, which has nested generators of types `number` and `string` - each has a different parameter schema.
@@ -74,7 +101,7 @@ The spec format version. Currently the only version is `1`, which is also the de
 
 ### `key` — optional
 
-A unique, meaningful identifier for the spec.
+A unique, meaningful identifier and namespace for the spec.
 
 `rngo init` will set this to the name of the project's directory by default.
 
@@ -130,7 +157,7 @@ Must be an object of named signals. See the [signal reference](/docs/spec/signal
 
 Custom generator types that may be used within an effect.
 
-Must be an object of named custom generator type. See the [custom generator types reference](/docs/spec/generator#custom-types) for how to define one.
+Must be an object of named custom generator type. See the [custom generator types reference](/docs/spec/custom-generator) for how to define one.
 
 ### `scenarios` — optional
 

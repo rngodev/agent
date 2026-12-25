@@ -3,17 +3,24 @@
 Evaluates a [spec](/docs/spec). By default, it:
 
 1. builds the spec based upon the `.rngo` directory
-2. runs each channel's setup [hooks](/docs/spec/channel#hooks)
+2. runs each channel's setup [hooks](/docs/spec/channel/hook)
 3. runs the simulation locally
 4. routes the inputs to the appropriate [channels](/docs/spec/channel)
 5. runs the channels' teardown hooks
 6. records all data in the local eval directory
 
-## Building a Spec
+## Building the Spec
 
 `rngo eval` builds a spec based upon the contents of the local `.rngo` directory.
 
 The base of the spec is the contents of `.rngo/spec.yml`. If this file doesn't exist, the base will be an empty spec with a seed of 1.
+
+You can also pass the location of the project directory (i.e where to find the `.rngo` directory), or just a spec file itself as a positional argument:
+
+```bash
+rngo eval path/to/project
+rngo eval spec.yml
+```
 
 From there, it will merge in each file under the `.rngo/effects` directory. For example, if there was a file at `.rngo/effects/user.create.yml` with the following value:
 
@@ -52,12 +59,24 @@ effects:
 
 If the key already exists in `.rngo/spec.yml`, the `.rngo/effects` file replaces it. The same process applies to the `.rngo/channels`, `.rngo/generators` and `.rngo/signals` directories.
 
-To use another location, pass it as an argument: either a directory, or a single file that holds the whole spec:
+### Effect Subdirectories
 
-```bash
-rngo eval path/to/project
-rngo eval spec.yml
+You can use a subdirectory of the `effects` folder to groups effects under a [prototype](/docs/spec/prototype), e.g:
+
 ```
+.rngo/effects/backfill/user.create.yml
+.rngo/effects/backfill/post.create.yml
+.rngo/effects/live/user.login.yml
+```
+
+In this case, the spec would have `user.create` and `post.create` effects with `prototype: backfill` and a `user.login` effect with `prototype: live`.
+
+Some notes:
+
+- If an effect explicitly sets a prototype, it will be used instead of the subdirectory.
+- Subdirectories can't be nested - an effect file more than one level deep is an error.
+- Effect keys must be unique across all subdirectories, so two files with the same name are an error.
+- A subdirectory that does not correspond to a prototype is reported like any other unknown prototype.
 
 ## Applying Inputs
 
@@ -85,7 +104,7 @@ In this case, all inputs from the `invoice.create` effect will be piped to the `
 
 ## Hooks
 
-Before sending any input, `rngo eval` runs the `setup` [hooks](/docs/spec/channel#hooks) of each channel it will send inputs to, each once the hooks it needs have succeeded: starting services, running commands and waiting on checks, printing each as it goes. When the eval ends, it runs their `teardown` hooks, then stops the services. A teardown hook that fails or is skipped is printed as a warning.
+Before sending any input, `rngo eval` runs the `setup` [hooks](/docs/spec/channel/hook) of each channel it will send inputs to, each once the hooks it needs have succeeded: starting services, running commands and waiting on checks, printing each as it goes. When the eval ends, it runs their `teardown` hooks, then stops the services. A teardown hook that fails or is skipped is printed as a warning.
 
 If a setup hook fails, the eval sends nothing and exits with a code of 1, printing what failed with its last lines of output. Hooks' output and timings are recorded in the eval's log either way.
 
