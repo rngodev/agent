@@ -25,8 +25,8 @@ Everything else in `resources/` is reference material to open as needed; don't r
 - `resources/spec/{overview,channel,effect,prototype,scenario,signal,custom-generator}.md` — go deeper on any one part of the spec.
 - `resources/spec/channel/{transport,format,hook}.md` — the parts of a channel, each with a directory of the
   same name holding one page per type (`transport/exec.md`, `format/sql.md`, `hook/run/wait.md`, ...).
-- `resources/spec/effect/generator/*.md` — every field of the 9 generator primitives (`array`, `constant`,
-  `context`, `function`, `number`, `object`, `reference`, `select`, `string`). Open the relevant one
+- `resources/spec/effect/generator/*.md` — every field of the 10 generator primitives (`array`, `constant`,
+  `context`, `function`, `merge`, `number`, `object`, `reference`, `select`, `string`). Open the relevant one
   whenever you're unsure what a field is called or does — don't guess.
 - `resources/cli/*.md` — the `rngo` CLI itself.
 - `resources/reference/*.md` — the log and expression syntax.
@@ -90,7 +90,9 @@ One channel per interface found above, at `.rngo/channels/{name}.yml`. Two decis
 - **`format.type`** — on the channel, next to `transport`: `sql` if the interface accepts SQL insert
   statements (most relational DBs); `csv` for one CSV row per input (pairs with `batch` +
   `split: effect` for bulk loaders); `template` to build any other text, such as a `curl` command.
-  Omit `format` to send the input's data as JSON.
+  Omit `format` to send the input's data as JSON. In a `template` for an `exec` command, pass generated
+  values as arguments with `{{shell ...}}` (e.g. `node scripts/browse.mjs {{shell data}}`), which quotes a
+  value as one argument whatever it contains, rather than hand-quoting `{{json data}}`.
 
 Read `resources/spec/channel.md` and `resources/spec/channel/transport.md` for the full field reference, and the transport
 pages for worked examples (Postgres, cURL, log tailing), before writing one from scratch.
@@ -111,7 +113,7 @@ differently, add a scenario whose `value` removes the hook by name (e.g.
 One effect per meaningful write path — usually one per table/collection, plus one per API mutation worth
 simulating in real time. Read the actual schema/migration/model file you located in Step 1; don't infer
 column shapes from memory or convention. For each field, translate its real type and constraints — there
-are only 9 generator primitives, so everything else is composed:
+are only 10 generator primitives, so everything else is composed:
 
 | What the field is | How to express it |
 |---|---|
@@ -122,7 +124,7 @@ are only 9 generator primitives, so everything else is composed:
 | enum | `select` of `constant` options, one per allowed value |
 | nullable / optional field | `select` between the real generator and `{type: constant, value: null}` |
 | foreign key / relation | `reference` to the referenced effect, usually wrapped in `function` to pull a specific field (e.g. `.id`) |
-| value the system returned for an earlier input (a token, a server-assigned id) | `reference` with `output` (`parse: json` for a JSON response), wrapped in `function` to pull a field from its `.output`; the referenced effect's channel must use an `exec` transport |
+| value the system returned for an earlier input (a token, a server-assigned id) | `reference` with `output` (`parse: json` for a JSON response), wrapped in `function` to pull a field from its `.output`; the referenced effect's channel must use an `exec` transport, and only inputs whose command succeeded are sampled |
 | timestamp defaulting to "now" | `context` with `path: ["clock", "now"]` |
 | composed value (email, full name, money) | `function` combining `select`/`constant`/`string`/`number` variables — see `resources/spec/effect/generator/function.md`'s email example |
 
@@ -181,7 +183,21 @@ generator:
   pattern: "[a-z]{5,10}"
 ```
 
-See `resources/spec/custom-generator.md`.
+When several effects share a set of *fields* (say every table's `id` and `created_at`), make the shared
+fields a custom generator type that produces an object, and have each effect `merge` it with its own:
+
+```yaml
+generator:
+  type: merge
+  generators:
+    - type: row
+    - type: object
+      properties:
+        title: { type: string, pattern: "[A-Za-z ]{10,50}" }
+```
+
+A later generator's field wins, and the merge is shallow. See `resources/spec/custom-generator.md` and
+`resources/spec/effect/generator/merge.md`.
 
 ## Step 5: Signals (only when asked, or clearly implied)
 
@@ -189,7 +205,9 @@ Write an signal when the user describes a behavioral guarantee, or when it's cle
 codebase (a comment, a `CLAUDE.md`, an obvious constraint like a unique index). Each signal is a SQL
 query over the simulation's `inputs`/`outputs`/`metadata` tables, and may include a CEL `expect` over `result` 
 — see `resources/spec/signal.md` (and `resources/spec/signal/sql.md`) for the exact schema and worked examples. 
-Don't invent signals nobody asked for and that aren't grounded in something real — a spec asserting the 
+For a guarantee about speed (a page loads within 2 seconds), the `metadata` table's `exec` rows record when
+each `exec` input started and ended, in milliseconds, and its `exit_status` — see the `exec` section of
+`resources/reference/log.md`. Don't invent signals nobody asked for and that aren't grounded in something real — a spec asserting the 
 wrong things is worse than one asserting nothing, because it fails, or worse, silently passes, for reasons 
 that don't matter.
 
@@ -197,7 +215,7 @@ that don't matter.
 
 Run `rngo eval --dry-run`  to confirm the spec parses and run `rngo eval --stdout --limit 100` to check
 that the generated events look like plausible real rows. A parse error looks like
-`error: failed to parse: 'missing field ...'` and points at what's malformed. `--stdout` skips channel
+``error: failed to parse `effects.x.generator.type`: missing generator type`` and names the path that's malformed. `--stdout` skips channel
 routing entirely, so it's safe to run even against real infrastructure, before or after channels exist.
 
 ## When updating an existing spec

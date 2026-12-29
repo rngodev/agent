@@ -107,6 +107,40 @@ batches-loaded:
   expect: result == 0
 ```
 
+### `exec`
+
+An input sent to an [`exec`](/docs/spec/channel/transport/exec) channel. The channel's name is set as `segment`. An input whose commands failed is written, but an input whose command never ran because its format failed or the shell couldn't start is not written.
+
+- `channel` - the channel's name
+- `started_at` and `ended_at` - wall-clock milliseconds, from just before the command started to just after it exited, so `ended_at - started_at` is how long the input took to run
+- `exit_status` - the command's exit code, or null if a signal killed it
+
+For example, to check that every sign-in succeeded:
+
+```yaml
+sign-ins-succeed:
+  type: sql
+  query: >
+    SELECT count(*)
+    FROM metadata m
+    JOIN inputs i ON i.id = m.input_id
+    WHERE m.type = 'exec' AND i.effect = 'sign-in' AND (m.data ->> 'exit_status') IS NOT 0
+  expect: result == 0
+```
+
+Or to check that no visit to the home page took longer than 2 seconds:
+
+```yaml
+home-page-loads-quickly:
+  type: sql
+  query: >
+    SELECT max((m.data ->> 'ended_at') - (m.data ->> 'started_at'))
+    FROM metadata m
+    JOIN inputs i ON i.id = m.input_id
+    WHERE m.type = 'exec' AND i.effect = 'browser.home.visit'
+  expect: result < 2000
+```
+
 ### `hook`
 
 One [hook](/docs/spec/channel/hook) that ran or was skipped. `segment` is the channel's name. A setup hook that never started, because another failed first, has none.
