@@ -17,22 +17,20 @@ How successive values are emitted - could be either of:
 
 ### `output` — optional
 
-Also return what the system under test answered when the sampled input was sent: a session token from a sign-in, the ID the server gave a new record. With `output`, the reference samples only inputs that have an output it can read, and returns `{ input, output }`: `input` is the sampled input's data, and `output` is its output. Both come from the same sample, so they always belong together.
-
-`output` is an object with two optional fields:
+Return the [interactive output](/docs/spec/channel#output) from when the sampled input was sent to the subject. `output` is an object with two optional fields:
 
 - `select` - which of the input's outputs to return: `first`, `last` (the default), or `all`, a list in the order they were logged
-- `parse` - how to read each output: `json` parses it, so its fields can be read; without `parse`, an output is text
+- `parse` - `json` is the only supported value and causes the output to be parsed as JSON - if not specified, the raw output is returned as a string
 
-`output: {}` returns the input's last output as text.
+When `output` is specified, the sampled value becomes an object with `input` and `output` fields. So, you would write something like `user.input.name` instead of `user.name`.
 
-Only outputs tied to the input count, and never `error`-level ones. An [`exec`](/docs/spec/channel/exec) channel logs each line its command prints as its own output, so a command whose output is read as JSON should print it on one line. With `parse: json`, an output that isn't JSON is passed over, and the log notes it as [`unparsed_output`](/docs/reference/log#schema) metadata.
+Error-level outputs are never returned, and an input to an [`exec`](/docs/spec/channel/transport/exec) channel that failed will not be sampled. If no input has a valid output yet, the generated value will be skipped.
 
-While no input has such an output yet, the reference skips, as it does when its effect has no inputs. Under `rngo eval --stdout` no command runs, so there are no outputs and such inputs are always skipped. A spec is rejected when an `output` reference names an effect with no channel, or one on a `stdout`, `stream` or `batch` channel, which never tie outputs to inputs.
+`output` may not be set on a reference to an effect that has no channel, or has a `stdout`, `stream` or `batch` channel, which do not produce interactive outputs. So, you cannot run `rngo eval --stdout` on a spec with output references.
 
-Adding `output` to a reference changes its value: a field read as `user.name` without it is `user.input.name` with it.
+With `parse: json`, an output that cannot be parsed is passed over, and the log notes it as [`unparsed_output`](/docs/reference/log#schema) metadata.
 
-Because outputs come from the system under test, an eval using `output` isn't fully determined by its seed.
+Note that because outputs come from the subject, an eval using `output` isn't fully determined by its seed.
 
 ## Logged Samples
 

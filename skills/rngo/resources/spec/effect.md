@@ -34,25 +34,52 @@ If not specified, the [default prototype](/docs/spec/prototype#default) will be 
 
 ### `trigger` — optional
 
-An effect's **trigger** defines when it emits inputs. If not specified, an effect with both an `end` and a `limit` spreads its inputs across its window. Any other effect emits roughly one input per day.
+An effect's **trigger** defines when it emits inputs. It can be based upon either a clock or another efffect.
 
-The value is in Hertz but is also an [expression](/docs/reference/expressions), so you can use the more readable `hz` function instead of a raw number:
+A clock-based trigger may look like this:
 
+```yaml
+trigger:
+  type: clock
+  rate: hz(5, minute)
+generator: ...
 ```
-hz(5, minute)
+
+but is more commonly written in short-hand like this:
+
+```yaml
+trigger: hz(5, minute)
+generator: ...
 ```
+
+`rate` takes an [expression](/docs/reference/expressions) that should produce a value in Hertz - the above examples use the `hz` function, which is more readable than a raw number.
 
 rngo builds in variance, so the observed rate over any sub-interval of the simulation may be higher or lower than the configured one.
 
 You can also configure growth by referencing `offset`:
 
-```
-hz(3, hour) + (0.0001 * offset)
+```yaml
+trigger: hz(3, hour) + (0.0001 * offset)
 ```
 
 The expression is sampled periodically over the course of the simulation, so the observed frequency will change in steps.
 
 If the frequency reaches zero, the effect ends. If the expression returns a negative or non-numeric value, the eval fails with an error.
+
+An effect-based trigger fires every time some other effect produces an output. For these, you must use the full object:
+
+```yaml
+trigger:
+  type: effect
+  key: user.create
+generator: ...
+```
+
+Each of its inputs has the same timestamp as the input that triggered it. When several of the triggering effect's inputs share a timestamp, the effect will be triggered for each, in the same order. Skipped inputs don't trigger anything.
+
+You can read the triggering input with the [`context`](/docs/spec/effect/generator/context#trigger-event) generator.
+
+If no trigger is specified, but the effect has both an `end` and a `limit`, inputs will be spread across the time window. Otherwise, the effect is triggered roughly once per day.
 
 ### `start` — optional
 
@@ -70,7 +97,7 @@ May be expressed as either an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601)
 
 The maximum number of inputs the effect emits. Must be a positive integer. Defaults to the [prototype's](/docs/spec/prototype) `limit`.
 
-If both `end` and `limit` are set along with a `trigger`, the effect ends at whichever comes first. Without a `trigger`, it emits exactly `limit` inputs, spread between its `start` and `end`, which must be at least `limit` milliseconds apart.
+If both `end` and `limit` are set along with a `trigger`, the effect ends at whichever comes first. Without a `trigger`, it emits exactly `limit` inputs, spread between its `start` and `end`. A window shorter than `limit` milliseconds gives several inputs the same timestamp.
 
 ### `channel` — optional
 

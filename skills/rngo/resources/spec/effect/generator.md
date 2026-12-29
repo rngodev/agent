@@ -44,6 +44,7 @@ A generator is represented as a [discriminated union](/docs/spec#discriminated-u
 - [constant](/docs/spec/effect/generator/constant) - emits a literal value
 - [context](/docs/spec/effect/generator/context) - emits a value from the simulation's dynamic context
 - [function](/docs/spec/effect/generator/function) - evaluates a CEL expression over named sub-generators
+- [merge](/docs/spec/effect/generator/merge) - combines the objects of several sub-generators into one
 - [number](/docs/spec/effect/generator/number) - generates decimal or integer values
 - [object](/docs/spec/effect/generator/object) - generates an object from named property generators
 - [reference](/docs/spec/effect/generator/reference) - samples values emitted by another effect

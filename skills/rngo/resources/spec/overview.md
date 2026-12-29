@@ -20,8 +20,9 @@ spec
 ├─ prototypes.<name>                [Prototype](/docs/spec/prototype)
 ├─ effects.<name>                   [Effect](/docs/spec/effect)
 │  └─ generator                     [Generator](/docs/spec/effect/generator): [array](/docs/spec/effect/generator/array) | [constant](/docs/spec/effect/generator/constant) | [context](/docs/spec/effect/generator/context) |
-│                                              [function](/docs/spec/effect/generator/function) | [number](/docs/spec/effect/generator/number) | [object](/docs/spec/effect/generator/object) |
-│                                              [reference](/docs/spec/effect/generator/reference) | [select](/docs/spec/effect/generator/select) | [string](/docs/spec/effect/generator/string)
+│                                              [function](/docs/spec/effect/generator/function) | [merge](/docs/spec/effect/generator/merge) | [number](/docs/spec/effect/generator/number) |
+│                                              [object](/docs/spec/effect/generator/object) | [reference](/docs/spec/effect/generator/reference) | [select](/docs/spec/effect/generator/select) |
+│                                              [string](/docs/spec/effect/generator/string)
 ├─ generators.<name>                [Custom Generator](/docs/spec/custom-generator)
 ├─ channels.<name>                  [Channel](/docs/spec/channel)
 │  ├─ transport                     [Transport](/docs/spec/channel/transport): [exec](/docs/spec/channel/transport/exec) | [stream](/docs/spec/channel/transport/stream) | [batch](/docs/spec/channel/transport/batch)
