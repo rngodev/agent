@@ -75,7 +75,9 @@ function runExecution(prompt, repoDir, model) {
     symlinkSync(SKILL_DIR, skillLink, "dir");
   }
 
-  const args = ["-p", prompt, "--output-format", "json", "--permission-mode", "bypassPermissions"];
+  // Only project settings, so that an rngo skill installed in ~/.claude/skills
+  // doesn't take precedence over the one being tested.
+  const args = ["-p", prompt, "--output-format", "json", "--permission-mode", "bypassPermissions", "--setting-sources", "project"];
   if (model) args.push("--model", model);
 
   const start = Date.now();
