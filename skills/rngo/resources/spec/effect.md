@@ -85,13 +85,13 @@ If no trigger is specified, but the effect has both an `end` and a `limit`, inpu
 
 When the effect starts. Defaults to the [prototype's](/docs/spec/prototype) `start`.
 
-May be expressed as either an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) string, or a [time expression](/docs/reference/expressions#time).
+May be a date, a date and time, or an expression. See [start and end](/docs/reference/expressions#start-and-end) for the accepted forms.
 
 ### `end` — optional
 
 When the effect ends. Defaults to the [prototype's](/docs/spec/prototype) `end`.
 
-May be expressed as either an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) string, or a [time expression](/docs/reference/expressions#time).
+May be a date, a date and time, or an expression. See [start and end](/docs/reference/expressions#start-and-end) for the accepted forms.
 
 ### `limit` — optional
 

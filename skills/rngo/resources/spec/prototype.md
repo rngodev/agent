@@ -51,7 +51,7 @@ An effect may override its prototype's channel. If neither specifies a channel, 
 
 When each member effect starts, by default.
 
-May be expressed as either an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) string, or a [time expression](/docs/reference/expressions#time).
+May be a date, a date and time, or an expression. See [start and end](/docs/reference/expressions#start-and-end) for the accepted forms.
 
 An effect may override its prototype's start.
 
@@ -59,7 +59,7 @@ An effect may override its prototype's start.
 
 When each member effect ends, by default.
 
-May be expressed as either an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) string, or a [time expression](/docs/reference/expressions#time).
+May be a date, a date and time, or an expression. See [start and end](/docs/reference/expressions#start-and-end) for the accepted forms.
 
 An effect may override its prototype's end.
 
