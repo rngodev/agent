@@ -112,7 +112,7 @@ Makes the simulation's random number generator deterministic.
 
 Must be a positive integer, and defaults to `1`.
 
-Changing `seed` lets you get a fresh set of data for an otherwise identical simulation.
+Changing `seed` lets you get a fresh set of data for an otherwise identical simulation. You can do this on the fly in the CLI using [`rngo eval --seed`](/docs/cli/eval#flags).
 
 ### `prototypes` — optional
 
@@ -126,7 +126,7 @@ The default effect start time.
 
 May be any time past or future, but must come before `end`. Defaults to `now - days(30)`.
 
-May be expressed as either an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) string, or a [time expression](/docs/reference/expressions#time).
+May be a date, a date and time, or an expression. See [start and end](/docs/reference/expressions#start-and-end) for the accepted forms.
 
 ### `end` — optional
 
@@ -134,7 +134,7 @@ The default effect end time.
 
 May be any time past or future, but must come after `start`. Defaults to `now`.
 
-May be expressed as either an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) string, or a [time expression](/docs/reference/expressions#time).
+May be a date, a date and time, or an expression. See [start and end](/docs/reference/expressions#start-and-end) for the accepted forms.
 
 ### `channels` — optional
 

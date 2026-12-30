@@ -45,3 +45,5 @@ In the spec, the simulation is defined via the [`effects`](/docs/spec/effect) pa
 An **audit** surfaces notable **signals** from the inputs, outputs and metadata of the log.
 
 In the spec, the audit is defined via the [`signals`](/docs/spec/signal) parameter.
+
+You can export an eval's audit using the [`rngo audit export`](/docs/cli/audit/export) CLI command.

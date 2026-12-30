@@ -101,7 +101,40 @@ scenarios:
             type: stdout
 ```
 
-The spec with the scenario applied is saved as `spec.rewritten.json` in the [eval's directory](/docs/cli/eval#capturing-outputs).
+The spec with every selected scenario applied is saved as `spec.rewritten.json` in the [eval's directory](/docs/cli/eval#capturing-outputs).
+
+## Applying Several
+
+`--scenario` can be passed more than once, so that independent choices, such as the amount of data and the environment, can each have their own scenario:
+
+```yaml
+scenarios:
+  small:
+    type: merge
+    value:
+      prototypes:
+        backfill:
+          start: now - months(2)
+  ci:
+    type: merge
+    value:
+      channels:
+        db:
+          hooks:
+            truncate: null
+```
+
+CI can then use both, while a local run uses only `small`:
+
+```bash
+rngo eval --scenario small --scenario ci
+```
+
+Scenarios are applied in the order they're passed, each to the result of the one before. When two change the same field, the last one wins.
+
+Passing the same scenario again has no further effect: it's applied once, at its last position. For example, `--scenario small --scenario ci --scenario small` applies `ci`, then `small`.
+
+The scenarios that were applied are recorded in the [log](/docs/reference/log#metadata-types).
 
 ## Errors
 
@@ -112,6 +145,10 @@ Every scenario is checked on every eval, whether or not it's selected. It's an e
 - its `value` sets `version` or `scenarios`
 - the spec is missing something required once it's applied, such as an added effect with no `generator`
 - it adds a prototype that no effect uses, since that's probably a misspelled name
+
+Each scenario is checked on its own, so it can't depend on another one. A combination is only checked when it's selected, and is an error if the scenarios don't work together, such as one that removes an effect followed by one that changes its `limit`.
+
+Selecting a scenario that the spec doesn't define is also an error.
 
 Fields that are specific to the `type` of a generator, transport, format or signal are only checked when the scenario is selected. To check one without running it:
 

@@ -119,7 +119,7 @@ Each eval gets its own directory, e.g. at:
 This will contain:
 
 - `spec.json`, which has the full resolved spec
-- `spec.rewritten.json`, which has the spec that actually ran, if `--scenario` or `--stdout` changed it
+- `spec.rewritten.json`, which has the spec that actually ran, if `--scenario`, `--seed` or `--stdout` changed it
 - `log.sqlite`, which is a SQLite database containing every input, output and metadata
 
 The last eval will be symlinked at
@@ -127,6 +127,8 @@ The last eval will be symlinked at
 ```bash
 .rngo/evals/last
 ```
+
+Use [`rngo audit export`](/docs/cli/audit/export) to get an eval's results as JSON or Markdown.
 
 ## Flags
 
@@ -152,7 +154,31 @@ Ctrl-c also stops setup: the first ends any setup hooks that are running, then r
 
 Apply the named [scenario](/docs/spec/scenario) to the spec before running the eval. A scenario can change any part of the spec, most commonly the `start` and `end` of prototypes or the hooks of channels.
 
+It can be passed more than once to [apply several scenarios](/docs/spec/scenario#applying-several) in order. When two change the same field, the last one wins:
+
+```bash
+rngo eval --scenario small --scenario ci
+```
+
 A name that the spec doesn't define is an error.
+
+### --seed
+
+Use this seed for the eval, instead of the [`seed`](/docs/spec#parameters) in the spec or a scenario. Must be a whole number, or `random` to pick a new one:
+
+```bash
+rngo eval --seed 42
+rngo eval --seed random
+```
+
+A new seed gives each eval different data, so it can explore other values, or run again without resetting the system under test. That makes collisions unlikely, but doesn't rule them out: two seeds can still produce the same value for a field that must be unique.
+
+The seed is printed to stderr as the eval starts, e.g. `seed: 2891336453`. Every eval also records its seed in the [log](/docs/reference/log#metadata-types), with or without this flag.
+
+To repeat an eval, pass its seed back with the same spec and scenarios. It will make the same random choices, but some things can still differ:
+
+- times relative to `now`, which is when the eval starts
+- the system under test's responses, and any inputs built from them
 
 ### --stdout
 

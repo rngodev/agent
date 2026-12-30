@@ -30,6 +30,20 @@ rngo supplies functions and variables to access key values and improve readabili
 | `years(n)`   | duration | A duration of `n` years (`n * 31,536,000` seconds, 365 days each) | `now - years(5)`    |
 | `year`       | duration | One year (31,536,000 seconds, 365 days), equivalent to `years(1)` | `now - year`        |
 
+## Start and end
+
+The `start` and `end` of a [spec](/docs/spec#parameters), [prototype](/docs/spec/prototype) or [effect](/docs/spec/effect) can be:
+
+| Form                          | Example                              | Meaning                                                    |
+| ----------------------------- | ------------------------------------ | ---------------------------------------------------------- |
+| a date                        | `2024-01-31`                         | midnight UTC                                               |
+| a date and time               | `2024-01-31T10:00:00Z`               | that time in UTC, or at an offset such as `+02:00`         |
+| a date and time, with no zone | `2024-01-31 10:00`                   | that time in UTC                                           |
+| a date and time in a zone     | `2024-01-31T10:00[America/New_York]` | that time in the named time zone                           |
+| an expression                 | `now - days(30)`                     | the time it gives; a duration on its own is added to `now` |
+
+Dates and times are in [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) format. A plain number, such as `1704067200`, is an error.
+
 ## Frequency
 
 | Signature     | Returns   | Description                                                                          | Example         |

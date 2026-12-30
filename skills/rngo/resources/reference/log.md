@@ -12,7 +12,7 @@ It is implemented as [SQLite](https://sqlite.org). The [`rngo eval`](/docs/cli/e
 
 The database schema is a public interface that is primarily used by [signals](/docs/spec/signal), which are configured using direct SQL queries against the log.
 
-Additionally, external scripts may query the log to aid in additional evaluation or signal discovery.
+Additionally, external scripts may query the log to aid in additional evaluation or signal discovery. For a summary of an eval's results, use [`rngo audit export`](/docs/cli/audit/export) instead.
 
 ```sql
 CREATE TABLE inputs (
@@ -85,6 +85,41 @@ When the simulation started and ended. A run that sends no input has neither.
 
 - `key` - `simulation_start` or `simulation_end`
 - `timestamp` - wall-clock milliseconds
+
+### `run`
+
+What the eval ran with. Every eval has exactly one, written before anything else runs.
+
+- `seed` - the seed used, whether it came from [`--seed`](/docs/cli/eval#flags), a scenario or the [spec](/docs/spec#parameters), or was the default
+- `scenarios` - the names of the [scenarios](/docs/spec/scenario) applied, in order, or an empty list if there were none. A scenario passed more than once is listed at its last position.
+- `started_at` - wall-clock milliseconds
+
+For example, to allow a slower home page unless the `small` scenario was applied:
+
+```yaml
+home-page-loads-quickly:
+  type: sql
+  query: >
+    SELECT max((m.data ->> 'ended_at') - (m.data ->> 'started_at')) <
+      CASE WHEN EXISTS (
+        SELECT 1 FROM metadata r, json_each(r.data, '$.scenarios') scenario
+        WHERE r.type = 'run' AND scenario.value = 'small'
+      ) THEN 2000 ELSE 5000 END
+    FROM metadata m
+    JOIN inputs i ON i.id = m.input_id
+    WHERE m.type = 'exec' AND i.effect = 'browser.home.visit'
+  expect: result == 1
+```
+
+### `outcome`
+
+How the eval ended. An eval has at most one, written last. One that was killed, or is still running, has none.
+
+- `status` - `passed`; `failed`, if a signal failed or errored or a [service](/docs/spec/channel/hook/run/service) exited early; `stopped`, if it was interrupted; or `errored`, if it broke before it could finish
+- `error` - the message, if it ended with an error, otherwise null
+- `ended_at` - wall-clock milliseconds
+
+Signals run before it's written, so they can't read it.
 
 ### `batch`
 
