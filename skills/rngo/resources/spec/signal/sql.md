@@ -37,7 +37,7 @@ type: sql
 query: >
   SELECT count(*) 
   FROM outputs o
-    JOIN inputs i ON o.input_id = i.id
+    JOIN view_inputs i ON o.input_id = i.id
   WHERE i.effect = 'user.post'
   AND i.data ->> '$.body.age' < 18
   AND o.data NOT LIKE '%422 Unprocessable Content%';

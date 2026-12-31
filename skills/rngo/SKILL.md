@@ -211,11 +211,11 @@ A later generator's field wins, and the merge is shallow. See `resources/spec/cu
 
 Write an signal when the user describes a behavioral guarantee, or when it's clearly documented in the
 codebase (a comment, a `CLAUDE.md`, an obvious constraint like a unique index). Each signal is a SQL
-query over the simulation's `inputs`/`outputs`/`metadata` tables, and may include a CEL `expect` over `result` 
-— see `resources/spec/signal.md` (and `resources/spec/signal/sql.md`) for the exact schema and worked examples. 
-For a guarantee about speed (a page loads within 2 seconds), the `metadata` table's `exec` rows record when
-each `exec` input started and ended, in milliseconds, and its `exit_status` — see the `exec` section of
-`resources/reference/log.md`. Don't invent signals nobody asked for and that aren't grounded in something real — a spec asserting the 
+query over the eval's log, and may include a CEL `expect` over `result` — see `resources/spec/signal.md` (and
+`resources/spec/signal/sql.md`) for worked examples and `resources/reference/log.md` for the exact tables. To filter by
+an effect's or channel's name, query `view_inputs` and `view_outputs`: `inputs` and `outputs` only have their ids.
+For a guarantee about speed (a page loads within 2 seconds), the `execs` table records when each input to
+an `exec` channel started and ended, in milliseconds, and its `exit_status` — see `resources/reference/log.md`. Don't invent signals nobody asked for and that aren't grounded in something real — a spec asserting the 
 wrong things is worse than one asserting nothing, because it fails, or worse, silently passes, for reasons 
 that don't matter.
 

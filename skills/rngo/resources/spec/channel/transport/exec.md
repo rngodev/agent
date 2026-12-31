@@ -4,7 +4,7 @@ Runs each input as a command in a sub-shell. It expects a string, and will recor
 
 Since the commands run in the shell, they can make use of features like quoting, expansions and pipes. Additionally the CLI will load the local `.env`, which means these commands can reference those environment variables.
 
-The stdout and stderr of each command's sub-shell is recorded as an interactive [output](/docs/spec/channel#output), i.e. it includes the ID of the input that triggered it. How long each command took to run is recorded in the log's [`exec` metadata](/docs/reference/log#exec).
+The stdout and stderr of each command's sub-shell is recorded as an interactive [output](/docs/spec/channel#output), i.e. it includes the ID of the input that triggered it. How long each command took to run is recorded in the log's [`execs` table](/docs/reference/log#execs).
 
 It takes no parameters. To build the command from structured input data, give the channel a [format](/docs/spec/channel/format), such as a [`template`](/docs/spec/channel/format/template).
 
