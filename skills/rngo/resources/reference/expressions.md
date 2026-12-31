@@ -6,10 +6,10 @@ rngo supplies functions and variables to access key values and improve readabili
 
 ## Clock
 
-| Signature | Returns   | Description                                               | Example                           |
-| --------- | --------- | --------------------------------------------------------- | --------------------------------- |
-| `now`     | timestamp | A fixed clock time from right when the simulation started | `now - days(30)`                  |
-| `offset`  | number    | The current offset within the simulation                  | `hz(3, hour) + (0.0001 * offset)` |
+| Signature | Returns   | Description                                               | Example                              |
+| --------- | --------- | --------------------------------------------------------- | ------------------------------------ |
+| `now`     | timestamp | A fixed clock time from right when the simulation started | `now - days(30)`                     |
+| `offset`  | number    | The number of seconds since the simulation started        | `hz(3, hour) * (1 + offset / 86400)` |
 
 ## Time
 
@@ -46,6 +46,8 @@ Dates and times are in [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) format
 
 ## Frequency
 
-| Signature     | Returns   | Description                                                                          | Example         |
-| ------------- | --------- | ------------------------------------------------------------------------------------ | --------------- |
-| `hz(n, unit)` | frequency | A frequency of `n` per `unit`, where `unit` is a duration such as `minute` or `hour` | `hz(5, minute)` |
+| Signature     | Returns   | Description                                                                                                   | Example         |
+| ------------- | --------- | ------------------------------------------------------------------------------------------------------------- | --------------- |
+| `hz(n, unit)` | frequency | A frequency of `n` per `unit`, where `n` can be a decimal and `unit` is a duration such as `minute` or `hour` | `hz(5, minute)` |
+
+A trigger's [rate](/docs/spec/effect) can do arithmetic on frequencies, mixing whole numbers and decimals, e.g. `hz(3, hour) * 2` or `hz(3, hour) * 0.5`. Dividing whole numbers in a rate keeps the fraction, so `3 / 2` is 1.5. To round down, use `int(3 / 2)`.

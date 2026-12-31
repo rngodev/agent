@@ -104,9 +104,56 @@ In this case, all inputs from the `invoice.create` effect will be piped to the `
 
 ## Hooks
 
-Before sending any input, `rngo eval` runs the `setup` [hooks](/docs/spec/channel/hook) of each channel it will send inputs to, each once the hooks it needs have succeeded: starting services, running commands and waiting on checks, printing each as it goes. When the eval ends, it runs their `teardown` hooks, then stops the services. A teardown hook that fails or is skipped is printed as a warning.
+Before sending any input, `rngo eval` runs the `setup` [hooks](/docs/spec/channel/hook) of each channel it will send inputs to, each once the hooks it needs have succeeded: starting services, running commands and waiting on checks. When the eval ends, it runs their `teardown` hooks, then stops the services. A teardown hook that fails doesn't fail the eval, but the [summary](#output) mentions it.
 
-If a setup hook fails, the eval sends nothing and exits with a code of 1, printing what failed with its last lines of output. Hooks' output and timings are recorded in the eval's log either way.
+If a setup hook fails, the eval stops the setup hooks still running, sends nothing and exits with a code of 1, printing the hook's last lines of output. Hooks' output and timings are recorded in the eval's log either way.
+
+## Output
+
+`rngo eval` prints its parameters, then a section for each stage, then a summary:
+
+```
+rngo eval
+  seed       1
+  start      2026-12-25 22:26:07 UTC
+  end        2026-12-30 22:29:07 UTC
+  scenarios  small
+
+Setup
+  browser
+    ✓ browser        started
+    ✓ browser-ready  1.2s
+    ✓ health         0.9s
+  db
+    ✓ truncate       2.1s
+
+Simulation
+  time     2026-12-30 22:29:07
+  browser  262 inputs, 2,721 outputs
+  db       55,111 inputs, 0 outputs
+
+Teardown
+  browser
+    ✓ browser  stopped
+
+Audit
+  ✓ accounts-for-every-user   0
+  ✗ failed-sign-ins           3  expected `result == 0`
+  · distinct-signed-in-users  14
+
+✗ Failed  1 passed, 1 failed in 48.2s
+```
+
+- `start` is the earliest `start` of any effect, and `end` is the latest `end`, or `none` if an effect has no end. The `time` under `Simulation` is that of the last input.
+- `Setup` and `Teardown` list [hooks](/docs/spec/channel/hook) by channel, and are left out if there are none. A hook that fails has its error beneath it.
+- `Audit` lists [signals](/docs/spec/signal): `✓` passed, `✗` failed, `!` couldn't be evaluated, and `·` has no expectation. It's left out if there are none.
+- The summary is `Passed`, `Failed`, `Stopped` or `Errored`. The exit code is 0 only if it's `Passed`.
+
+The audit and summary are printed to stdout, and everything else to stderr.
+
+In a terminal, the current section updates in place. Otherwise, e.g. in CI, each hook prints one line when it starts and another when it finishes, and `Simulation` is printed once it's over.
+
+This text is meant for people and may change. In scripts, use the exit code or [`rngo audit export`](/docs/cli/audit/export).
 
 ## Capturing Outputs
 
@@ -134,7 +181,7 @@ Use [`rngo audit export`](/docs/cli/audit/export) to get an eval's results as JS
 
 ### --dry-run
 
-Check that the simulation can be built, and do nothing else. If it fails, a code of 1 will be returned. Channels' hooks are checked, but not run.
+Check that the simulation can be built, and do nothing else. If it can, the seed, start, end and scenarios are printed. If it fails, a code of 1 will be returned. Channels' hooks are checked, but not run.
 
 ### --limit
 
@@ -173,7 +220,7 @@ rngo eval --seed random
 
 A new seed gives each eval different data, so it can explore other values, or run again without resetting the system under test. That makes collisions unlikely, but doesn't rule them out: two seeds can still produce the same value for a field that must be unique.
 
-The seed is printed to stderr as the eval starts, e.g. `seed: 2891336453`. Every eval also records its seed in the [log](/docs/reference/log#metadata-types), with or without this flag.
+Every eval prints its seed as it starts and records it in the [log](/docs/reference/log#metadata-types), with or without this flag.
 
 To repeat an eval, pass its seed back with the same spec and scenarios. It will make the same random choices, but some things can still differ:
 
@@ -182,4 +229,4 @@ To repeat an eval, pass its seed back with the same spec and scenarios. It will 
 
 ### --stdout
 
-Write inputs to stdout instead of sending them to their channels. Each channel's format still applies, and inputs from effects without a channel are not printed. No channel's hooks run.
+Write inputs to stdout instead of sending them to their channels. Each channel's format still applies, and inputs from effects without a channel are not printed. No channel's hooks run. The audit and summary are printed to stderr, so stdout has only inputs.
